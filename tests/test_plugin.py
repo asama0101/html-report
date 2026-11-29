@@ -888,3 +888,9 @@ def test_READMEがテンプレートと消える警告を書く():
     readme = read(ROOT / "README.md")
     assert "/html-report:template" in readme
     assert "登録したテンプレート" in readme
+
+
+def test_create保存先を聞いたときの回答も同じ検査を通す():
+    save = create_steps()["保存"]
+    assert "聞いたときの回答は" in save
+    assert "同じ検査を通す" in save
