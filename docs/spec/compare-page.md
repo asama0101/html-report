@@ -155,11 +155,11 @@
 - `generate.md` に、保存先の検査の項目が、すべて残っている（検査を落とす変更を防ぐ）。
 - `select.md` に、待ちの関数と、約 100 秒・18 回の記述がある。
 
-手動（実機。実装の前に 1〜3 を済ませる）:
-1. **未検証**: `file://` の比較ページが、同じフォルダの案を `<iframe src>` で、CSP `frame-src file:` のもとで表示できる。表示できなければ、この SPEC を見直す。
-2. **未検証**: `sandbox="allow-scripts"` の案で、案の JS（タブ・グラフなど）が動く。幅 1280px 固定で、見た目が直接開いたときと同じ。
-3. **未検証**: Playwright のブラウザのウィンドウを、利用者が見て操作できる。ボタンを押すと、Claude が約 100 秒の待ちで `window.__handoff` を読める（MCP のタイムアウトに収まる）。`window.__reject` で、開いたまま欄が戻る。
-4. **未検証**: 案の中の JS から、比較ページの `window.__handoff` を書き換えられない（`parent.postMessage` を含む）。
+手動（実機）。1〜4 は、2026-11-29 に確認済み（Playwright MCP、`file://`、最小のひな形で確認。`compare-template.html` ではない）:
+1. **確認済み**: `file://` の比較ページが、同じフォルダの案を、`frame-src file:` の CSP のもとで、JS から `sandbox` → `src`（相対のファイル名）の順に設定した `<iframe>` で表示できた。タブの切り替えも動いた。
+2. **確認済み**: `sandbox="allow-scripts"` の案の JS が動いた（案自身の CSP つき）。`localStorage` は `SecurityError`（SPEC の記述どおり）。幅 1280px 固定の見た目は、未確認（実装のときに見る）。
+3. **一部確認済み**: ボタンを押すと、待ちの関数が `window.__handoff` を読めた（0 ms）。値がないときは、約 100.4 秒で null を返し、MCP のタイムアウトに収まった。`window.__reject` で、`__handoff` が消え、理由が出て、入力済みの値は残った。**未確認**: 利用者が Playwright のウィンドウを見て操作できること（ヘッドレスかどうかは、この環境からは分からない。実装後の通し確認で見る）。
+4. **確認済み**: 案の中の JS から、`parent.__handoff` への書き込みは `SecurityError`、`top.location` への移動は sandbox に拒否された。`parent.postMessage` は送れたが、比較ページに `message` のリスナーがないので、何も起きない。親の `__handoff` は `undefined` のまま。
 5. 保存先に、拒否される値（`C:\Windows`・`..`・予約名）を入れると、理由つきで入力し直せる。
 6. 別のドライブを入れると、チェックが付くまで保存できない。
 7. 同名のファイルがあるとき、`-2` で保存され、報告に出る。
