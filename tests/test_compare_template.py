@@ -127,3 +127,10 @@ def test_参照ボタンが依頼を置き_setDirが戻す():
     body = text[text.index("window.__setDir") :]
     assert ".value" in body
     assert "innerHTML" not in text
+
+
+def test_保存後はタブを_参照中は作り直しと保存先を無効にする():
+    text = read()
+    assert "tb[k].disabled = busy" in text
+    assert "$('saveDir').disabled = busy || browsing" in text
+    assert "$('redoBtn').disabled = busy || browsing" in text
