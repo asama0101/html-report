@@ -56,6 +56,7 @@ Playwright MCP で、保存した全案の HTML を `file://` で開く。URL �
 - 結論: 最初の画面（上から 720px まで）にある。
 - 分量: 画面の数のときは、`browser_evaluate` で取ったページ全体の高さ（`document.documentElement.scrollHeight`）÷ 720 が、指定の数 ± 1 に収まる。章の数のときは、章の数が合う。必須の内容と分量が両立しないときは、必須の内容を優先し、分量の超過を完了報告に書く。
 - 出典と未確定事項: 素材のファイルがあるときは、出典が最後にあること。未確定事項があるときは、印とまとめがあること。ないときは、その節と印がないこと。
+- 記録: `browser_evaluate` で `#html-report-record` の中身を `JSON.parse` し、読めることを確かめる。要素が 1 つだけあること。`version` が 1、`created` が空でないこと。`requirements` は、`purpose`・`reader`・`volume`・`conclusion` が空でない文字列で、`must` が空でない配列。`design` は、`name`・`tone`・`fonts`・`layout` が空でない文字列で、`chapters`・`colors` が空でない配列（`colors` は `#` + 16 進 3 桁か 6 桁）。`sources` が、フォルダを含まない文字列の配列。読めない、または欠けているときは、記録を直す（この直しは、照合の修正の回数に含める）。
 
 #### 合わない点を直すとき
 - 結論・必須の内容・章の題・並びを直したときは、記録も同じ内容に直す。

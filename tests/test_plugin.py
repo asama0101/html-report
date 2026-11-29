@@ -748,3 +748,11 @@ def test_createのdescriptionに作り直しの場面がある():
     for phrase in ("作り直して", "既存の HTML ファイルの編集", "新しいファイルを作る"):
         assert phrase in desc, phrase
     assert len(desc) <= 1536
+
+
+def test_create照合が記録の読み取りを確かめる():
+    check = create_steps()["要件との照合"]
+    for phrase in ("- 記録:", "JSON.parse", "colors"):
+        assert phrase in check, phrase
+    for path in (ROOT / "README.md", *(ROOT / "docs" / "images").glob("*.svg")):
+        assert "7 点" not in read(path), path.name
