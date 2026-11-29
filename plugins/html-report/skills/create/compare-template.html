@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src file:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案を選んでください</title>
+<style>
+  :root { --bg: #f4f6f8; --fg: #1f2933; --accent: #2b5cab; --line: #cbd2d9; --muted: #52606d; --warn: #b42318; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: var(--bg); color: var(--fg);
+         font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif; font-size: 15px; }
+  .controls, .tabs, .plan-info { padding: 8px 16px; }
+  h1 { font-size: 18px; margin: 0; padding: 12px 16px 0; }
+  .controls { display: flex; flex-direction: column; gap: 8px; background: #fff; border-bottom: 1px solid var(--line); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .row label { display: inline-flex; align-items: center; gap: 6px; }
+  .note { color: var(--muted); font-size: 13px; }
+  .dir-input { width: 360px; max-width: 100%; font-family: Consolas, monospace; font-size: 14px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; }
+  .redo-input { width: 320px; max-width: 100%; font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 4px; border: 1px solid var(--accent); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; }
+  button.secondary { background: #fff; color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #8fb0e6; outline-offset: 1px; }
+  .reason { color: var(--warn); }
+  .status { color: var(--muted); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tabs button { background: #fff; color: var(--accent); }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .plan-info { display: flex; flex-direction: column; gap: 2px; }
+  .broken { color: var(--warn); }
+  .preview { flex: 1; min-height: 240px; overflow: auto; border-top: 1px solid var(--line); background: #fff; }
+  iframe { display: block; width: 1280px; height: 100%; min-height: 240px; border: 0; background: #fff; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>案を選んでください</h1>
+<div class="controls" id="controls">
+  <div class="row">
+    <label id="signatureLabel" hidden><input type="checkbox" id="signature"> 署名を表示する</label>
+    <label id="logoLabel" hidden><input type="checkbox" id="logo"> ロゴを表示する</label>
+    <span class="note" id="toggleNote" hidden>表示の切り替えは、保存した HTML に反映されます</span>
+  </div>
+  <div class="row">
+    <label for="saveDir">保存先</label>
+    <input type="text" id="saveDir" class="dir-input" autocomplete="off" spellcheck="false">
+    <button type="button" id="browse" class="secondary">参照…</button>
+    <span class="status" id="browseNote"></span>
+  </div>
+  <div class="row" id="reasonRow" hidden>
+    <span class="reason" id="reason"></span>
+    <label id="crossDriveLabel" hidden><input type="checkbox" id="crossDrive"> 別のドライブに保存する</label>
+  </div>
+  <div class="row">
+    <button type="button" id="save" class="primary">表示中の案で保存</button>
+    <span class="status" id="saveStatus"></span>
+    <label for="redo">どれも合わないとき</label>
+    <input type="text" id="redo" class="redo-input" maxlength="2000" placeholder="作り直しの依頼を書く">
+    <button type="button" id="redoBtn" class="secondary">作り直す</button>
+    <span class="status" id="redoStatus"></span>
+  </div>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="plan-info">
+  <div id="desc"></div>
+  <div class="broken" id="broken" hidden>※崩れが残っています</div>
+</div>
+<div class="preview" id="previewBox"></div>
+<script type="application/json" id="data">{"plans": [], "signature": null, "logo": null, "saveDir": ""}</script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById('data').textContent);
+  var plans = data.plans || [];
+  var current = 0;
+  var busy = false;
+  var browsing = false;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var frame = document.createElement('iframe');
+  frame.title = '案のプレビュー';
+  frame.setAttribute('sandbox', 'allow-scripts');
+  $('previewBox').appendChild(frame);
+
+  function show(i) {
+    current = i;
+    var p = plans[i];
+    if (!p) return;
+    $('desc').textContent = p.name + ': ' + p.desc;
+    $('broken').hidden = !p.broken;
+    frame.setAttribute('src', encodeURIComponent(p.file));
+    var btns = $('tabs').children;
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].setAttribute('aria-pressed', k === i ? 'true' : 'false');
+    }
+  }
+
+  plans.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = p.name;
+    b.addEventListener('click', function () { show(i); });
+    $('tabs').appendChild(b);
+  });
+
+  if (data.signature) {
+    $('signatureLabel').hidden = false;
+    $('signature').checked = !!data.signature.default;
+  }
+  if (data.logo) {
+    $('logoLabel').hidden = false;
+    $('logo').checked = !!data.logo.default;
+  }
+  if (data.signature || data.logo) $('toggleNote').hidden = false;
+  $('saveDir').value = data.saveDir || '';
+
+  function refresh() {
+    var dirOk = $('saveDir').value.trim() !== '';
+    var redoOk = $('redo').value.trim() !== '' && $('redo').value.length <= 2000;
+    ['signature', 'logo', 'saveDir', 'crossDrive', 'redo'].forEach(function (id) {
+      $(id).disabled = busy;
+    });
+    $('browse').disabled = busy || browsing;
+    $('save').disabled = busy || browsing || !dirOk || plans.length === 0;
+    $('redoBtn').disabled = busy || !redoOk;
+  }
+
+  function collect(pick, redo) {
+    return {
+      pick: pick,
+      signature: !$('signatureLabel').hidden && $('signature').checked,
+      logo: !$('logoLabel').hidden && $('logo').checked,
+      saveDir: $('saveDir').value.trim(),
+      crossDrive: !$('crossDriveLabel').hidden && $('crossDrive').checked,
+      redo: redo
+    };
+  }
+
+  function place(handoff, statusId) {
+    window.__handoff = handoff;
+    busy = true;
+    $('reasonRow').hidden = true;
+    $(statusId).textContent = '確認しています…';
+    refresh();
+  }
+
+  $('save').addEventListener('click', function () {
+    if ($('save').disabled || !plans[current]) return;
+    place(collect(plans[current].name, null), 'saveStatus');
+  });
+
+  $('redoBtn').addEventListener('click', function () {
+    if ($('redoBtn').disabled) return;
+    place(collect(null, $('redo').value.trim()), 'redoStatus');
+  });
+
+  $('browse').addEventListener('click', function () {
+    if ($('browse').disabled) return;
+    window.__request = {type: 'browse'};
+    browsing = true;
+    $('browseNote').textContent = 'フォルダの選択を開いています。画面に出ないときは、タスクバーを見てください';
+    refresh();
+  });
+
+  window.__setDir = function (path) {
+    delete window.__request;
+    browsing = false;
+    $('browseNote').textContent = '';
+    if (typeof path === 'string' && path !== '') $('saveDir').value = path;
+    refresh();
+  };
+
+  window.__reject = function (message, opts) {
+    delete window.__handoff;
+    busy = false;
+    $('saveStatus').textContent = '';
+    $('redoStatus').textContent = '';
+    $('reason').textContent = String(message);
+    $('reasonRow').hidden = false;
+    $('crossDriveLabel').hidden = !(opts && opts.crossDrive);
+    refresh();
+  };
+
+  $('saveDir').addEventListener('input', refresh);
+  $('redo').addEventListener('input', refresh);
+
+  show(0);
+  refresh();
+})();
+</script>
+</body>
+</html>
