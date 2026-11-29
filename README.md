@@ -19,9 +19,10 @@
 | 構成 | 縦に続く 1 つのレポートを作る。 | 複数ページのサイトとフォーム送信。 |
 | 大きな CSV | 1000 行超は、集計・要約を載せる。 | 1000 行超の全件掲載。 |
 
-スキルは 2 つ。
+スキルは 3 つ。
 
 - `/html-report:create`: レポートを作る。11 の手順で進む。
+- `/html-report:template`: 署名（作成者名・部署）とロゴを、テンプレートとして登録・一覧・削除する。登録したものは、`create` が選んで使う。
 - `/html-report:doctor`: 環境を点検する。何も変更しない（Playwright がファイルを作ることはある）。`[NG]` の次の行に対処が出る。
 
 ## 導入方法
@@ -33,7 +34,7 @@
 - Node.js 20 以上（動作確認は 24.13.1）、Chrome または Edge
 - ネットワーク接続（Playwright MCP の取得と、`/html-report:doctor` の最新バージョンの確認に使う）
 - `artifact-design` スキル（Claude Code に同梱。`/skills` の一覧にあること）
-- 任意: Python 3（1000 行超の CSV の集計）、`dataviz`・`artifact-diagramming` スキル（グラフと図の指針）、Git（オフライン導入の clone）
+- 任意: Python 3（1000 行超の CSV の集計と、XLSX・PPTX の読み取り。XLSX は `openpyxl`、PPTX は `python-pptx` が要る。`pip install openpyxl python-pptx` で入れる。版は固定しない。読めなくなったときは、この行を見直す。Python の実行は、そのつど承認が要る）、`dataviz`・`artifact-diagramming` スキル（グラフと図の指針）、Git（オフライン導入の clone）
 
 ### 1. プラグインを入れる
 
@@ -46,7 +47,7 @@ Claude Code の中で実行する。
 
 ### 2. Playwright MCP を入れる
 
-注意: `playwright` がすでに登録されていると、「already exists」で失敗する。先に `claude mcp list` で、`playwright` の行に `--allow-unrestricted-file-access` があるか確かめる。あれば、この手順は要らない。フラグなしで登録済みなら、先に次のコマンドで登録を外してから、下のコマンドを実行する。
+注意: `playwright` がすでに登録されていると、「already exists」で失敗する。先に `claude mcp list` で、`playwright` の行に `--allow-unrestricted-file-access` があるか確かめる。あれば、この手順は要らない。`@latest` で登録済みの場合も、版を固定したいときは、次の手順で登録を外してから登録し直す。フラグなしで登録済みなら、先に次のコマンドで登録を外してから、下のコマンドを実行する。
 
 > **警告:** `playwright` の登録が消える。下の `claude mcp add` で登録し直せば戻る。ほかの引数を付けていたときは、先に `claude mcp list` の行を控える。
 
@@ -57,8 +58,10 @@ claude mcp remove -s user playwright
 シェルで実行し、Claude Code を再起動する。`--allow-unrestricted-file-access` は、作った HTML を `file://` で開くために必要。Edge だけのときは、末尾に `--browser msedge` を足す。
 
 ```
-claude mcp add -s user playwright -- npx @playwright/mcp@latest --allow-unrestricted-file-access
+claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestricted-file-access --output-dir "$(python -c 'import tempfile; print(tempfile.gettempdir())')/playwright-mcp"
 ```
+
+動作を確かめた版は 0.0.84。ほかの版でも動くことがあるが、確かめていない。`python` がないときは、`--output-dir` の値を、一時フォルダの絶対パス（例: `C:\Users\<名前>\AppData\Local\Temp\playwright-mcp`）に置き換える。
 
 ### 3. 環境を点検する
 
@@ -75,11 +78,21 @@ claude mcp add -s user playwright -- npx @playwright/mcp@latest --allow-unrestri
 /plugin update html-report@html-report
 ```
 
+### アンインストール
+
+> **警告:** プラグインをアンインストールすると、登録したテンプレート（署名とロゴ）が消え、戻せない。残したいときは、先に `/html-report:template` で内容を控える。作ったレポートの HTML は残る。
+
 ## 使い方
 
 依頼文に目的と素材のパスを書くと、レポートが 1 つ保存される。`create` は、次の図の順に進む。
 
-素材は、CSV・Markdown・テキスト・画像（PNG・JPG）・XLSX・PPTX・HTML を読める。上にない形式は、読めるか試す。
+保存先は、依頼文に書かなければ、Claude Code を起動したフォルダ。
+
+署名とロゴは、`/html-report:template` で、名前を付けて登録できる（ロゴは PNG・JPEG・WebP で 20 KB まで）。登録があると、`create` が使うかを聞き、案の選択のときに、署名とロゴの表示を別々に聞く。
+
+依頼文に作成者名・部署・作成日を書くと、レポートの先頭か末尾に署名を入れる。作り直すときは、記録の署名を引き継ぐ（依頼文に署名があれば、依頼文を優先する）。
+
+素材は、CSV・Markdown・テキスト・画像（PNG・JPG）・PDF・XLSX・PPTX・HTML を読める。XLSX・PPTX は Python のライブラリが要る（導入方法の任意の項目）。上にない形式は、読めるか試す。
 
 注意: 最後の段階で、選ばなかった案のファイルが削除される。削除したファイルは元に戻せないので、残したい案は、選ぶ前に別の場所へコピーする。
 
@@ -91,11 +104,11 @@ claude mcp add -s user playwright -- npx @playwright/mcp@latest --allow-unrestri
 
 検証では、保存した全案を開いて確かめる。
 
-<img src="docs/images/verify.svg" alt="全案の検証と、選んだ案の照合。全案は、崩れがないこと、外部へのリクエストがないこと、危険な属性や要素がないことを確かめる。選んだ案は、必須の内容、章の順序、読み手、目的、結論の位置、分量、出典と未確定事項の 7 点を照合する。合わない点は、崩れ、安全の検査、照合のそれぞれ最大 3 回まで直す" width="800">
+<img src="docs/images/verify.svg" alt="全案の検証と、選んだ案の照合。全案は、崩れがないこと、外部へのリクエストがないこと、危険な属性や要素がないことを確かめる。選んだ案は、必須の内容、章の順序、読み手、目的、結論の位置、分量、出典と未確定事項、記録の 8 点を照合する。合わない点は、崩れ、安全の検査、照合のそれぞれ最大 3 回まで直す" width="800">
 
 「その他」で伝えると全案を作り直すが、これは初版の選び直しで、完成後の修正支援ではない。
 
-完成後の修正は、Claude に直接頼む。HTML には作り直しの記録（要件のまとめと、選んだ案のデザイン方向）が入っている。前回の HTML と素材を create に渡して作り直しを頼むと、同じ要件とデザイン方向で 1 案だけ作る。素材のファイルは記録に入らないので、作り直すときは素材をもう一度渡す。見た目は完全には一致しない。直接頼んで直した内容は、記録に反映されない。HTML を共有すると、ソースを見た相手に、要件のまとめが見える。
+完成後の修正は、Claude に直接頼む。HTML には作り直しの記録（要件のまとめと、選んだ案のデザイン方向）が入っている。前回の HTML と素材を create に渡して作り直しを頼むと、同じ要件とデザイン方向で 1 案だけ作る。素材のファイルは記録に入らないので、作り直すときは素材をもう一度渡す。見た目は完全には一致しない。直接頼んで直した内容は、記録に反映されないので、「記録も合わせて直して」と頼む。HTML を共有すると、ソースを見た相手に、要件のまとめが見える。署名の名前も見える。
 
 終わると、次の形で完了報告が出る。
 
@@ -103,6 +116,7 @@ claude mcp add -s user playwright -- npx @playwright/mcp@latest --allow-unrestri
 保存先: C:\work\2026-11-10-先月の売上.html
 選んだ案: 紺と白の落ち着いた案（全 3 案）。
 要件との照合: 必須の内容 3 件をすべて載せた。分量は、指定 2 画面に対して 2.4 画面。
+直すとき: 「記録も合わせて直して」と頼む。
 ```
 
 素材の内容（機密情報を含む）は HTML にそのまま入る。共有する前に確かめる。
@@ -116,7 +130,7 @@ OS・Playwright MCP・`artifact-design` のどれかが使えない。`/html-rep
 `claude mcp list` で、`playwright` の行に `--allow-unrestricted-file-access` があるか確かめる。なければ、導入方法の手順 2 をやり直す。
 
 ### 検証で、ページの読み込みが 30 秒で終わらず止まる
-HTML は保存済み。ブラウザで直接開いて確かめる。
+案の HTML は保存済みだが、検査していないので開かない。`create` が伝えた削除のコマンドでファイルを消し、もう一度 `create` を実行する。
 
 ## ライセンス
 

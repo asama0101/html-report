@@ -35,7 +35,7 @@ def frontmatter(text):
 
 
 def test_スキルが揃っている():
-    assert {p.parent.name for p in SKILLS} == {"create", "doctor"}
+    assert {p.parent.name for p in SKILLS} == {"create", "doctor", "template"}
 
 
 @pytest.mark.parametrize("skill", SKILLS, ids=ids(SKILLS))
@@ -382,7 +382,10 @@ def test_createがArtifactとして公開しない():
     assert "Artifact ツールなどで公開しない" in steps
 
 
-@pytest.mark.parametrize("skill", SKILLS, ids=ids(SKILLS))
+CREATE_AND_DOCTOR = [p for p in SKILLS if p.parent.name != "template"]
+
+
+@pytest.mark.parametrize("skill", CREATE_AND_DOCTOR, ids=ids(CREATE_AND_DOCTOR))
 def test_環境の判定の要点がcreateとdoctorでそろっている(skill):
     text = read(skill)
     for phrase in (
@@ -711,3 +714,197 @@ def test_手動シナリオに記録の確認がある():
     scenarios = read(ROOT / "tests" / "SCENARIOS.md")
     assert "--record" in scenarios
     assert "作り直しを頼む" in scenarios
+
+
+def test_pyprojectがdocsのlint除外を持たない():
+    assert "docs/**" not in read(ROOT / "pyproject.toml")
+
+
+def test_READMEのPlaywright登録が版を固定する():
+    readme = read(ROOT / "README.md")
+    assert re.search(r"@playwright/mcp@\d+\.\d+\.\d+", readme)
+    assert "--output-dir" in readme
+    assert "@playwright/mcp@latest" not in readme
+
+
+def test_READMEが検証で止まったときに未検査の案を開かせない():
+    readme = read(ROOT / "README.md")
+    assert "ブラウザで直接開いて確かめる" not in readme
+    assert "検査していないので開かない" in readme
+
+
+def test_create完了報告が記録も合わせて直すよう案内する():
+    report = create_steps()["完了報告"]
+    assert "記録も合わせて直して" in report
+    assert "記録も合わせて直して" in read(ROOT / "README.md")
+
+
+def test_create完了報告に画面幅がない():
+    report = create_steps()["完了報告"]
+    assert "見た画面幅" not in report
+    assert "直した点" in report
+    assert "画面幅と直した点" not in read(ROOT / "tests" / "SCENARIOS.md")
+
+
+def test_createのdescriptionに作り直しの場面がある():
+    desc = frontmatter(read(CREATE_DIR / "SKILL.md"))["description"]
+    for phrase in ("作り直して", "既存の HTML ファイルの編集", "新しいファイルを作る"):
+        assert phrase in desc, phrase
+    assert len(desc) <= 1536
+
+
+def test_create照合が記録の読み取りを確かめる():
+    check = create_steps()["要件との照合"]
+    for phrase in ("- 記録:", "JSON.parse", "colors"):
+        assert phrase in check, phrase
+    for path in (ROOT / "README.md", *(ROOT / "docs" / "images").glob("*.svg")):
+        assert "7 点" not in read(path), path.name
+
+
+def test_create出典に数値の根拠を添える():
+    gen = create_steps()["生成"]
+    for phrase in ("対象期間", "行数", "集計の定義", "全角括弧", "根拠は入れない"):
+        assert phrase in gen, phrase
+
+
+def test_create保存先を依頼文で指定できる():
+    save = create_steps()["保存"]
+    for phrase in (
+        "依頼文に",
+        "保存先のフォルダ",
+        "素材のパスを保存先と推測しない",
+        "質問への回答",
+        "素材のファイルの中",
+        "UNC",
+        "`..`",
+        "ドライブ",
+        "ドライブ相対",
+        "代替データストリーム",
+        "保存前に",
+        "予約名",
+        "`NUL`",
+        "Windows",
+        "Startup",
+    ):
+        assert phrase in save, phrase
+    assert "カレントフォルダのパスを 1 回だけ確かめる" not in save
+
+
+def test_createの質問の場所が保存先の確認を含む():
+    line = next(
+        ln
+        for ln in create_text().splitlines()
+        if ln.startswith("- AskUserQuestion で聞くのは")
+    )
+    assert "2 か所だけ" in line
+    assert "保存先" in line
+    assert "カレントフォルダ直下" not in create_text()
+
+
+def test_READMEが保存先の既定を書く():
+    assert "保存先は、依頼文に書かなければ" in read(ROOT / "README.md")
+
+
+def test_createがXLSXとPPTXの読み方と依存を書く():
+    recv = create_steps()["依頼の受け取り"]
+    for phrase in ("openpyxl", "python-pptx", "パスは引数で渡す"):
+        assert phrase in recv, phrase
+    prerequisites = read(ROOT / "README.md").split("## 導入方法")[1]
+    assert "openpyxl" in prerequisites
+    assert "python-pptx" in prerequisites
+
+
+def test_createがPython実行に承認が要ることを書く():
+    recv = create_steps()["依頼の受け取り"]
+    assert "承認" in recv
+    assert "読めなかったファイル" in recv
+    assert "承認" in read(ROOT / "README.md").split("## 導入方法")[1]
+
+
+def test_doctorがPythonライブラリを任意で点検する():
+    doctor = read(PLUGIN / "skills" / "doctor" / "SKILL.md")
+    assert "openpyxl" in doctor
+    assert "python-pptx" in doctor or "import pptx" in doctor
+    assert "[任意] openpyxl" in doctor
+
+
+def test_READMEがPythonライブラリの版を固定しない():
+    readme = read(ROOT / "README.md")
+    assert "pip install openpyxl python-pptx" in readme
+    assert "版は固定しない" in readme
+    assert "openpyxl==" not in readme
+    assert "python-pptx==" not in readme
+
+
+def test_createがPDFの読み方を書く():
+    recv = create_steps()["依頼の受け取り"]
+    for phrase in ("PDF は Read で読む", "20 ページずつ", "上限は設けない"):
+        assert phrase in recv, phrase
+    pdf_line = next(ln for ln in recv.splitlines() if "PDF は Read で読む" in ln)
+    assert "読まずに" not in pdf_line
+    assert "PDF" in read(ROOT / "README.md").split("## 使い方")[1]
+
+
+def test_create署名を依頼文に書かれたときだけ入れさせる():
+    gen = create_steps()["生成"]
+    for phrase in (
+        "依頼文に作成者名・部署・作成日が書かれているとき",
+        "出典の下",
+        "signature",
+    ):
+        assert phrase in gen, phrase
+    example = gen.split("```json")[1].split("```")[0]
+    assert '"signature"' not in example
+
+
+def test_templateは副作用があるので自動起動しない():
+    fm = frontmatter(read(PLUGIN / "skills" / "template" / "SKILL.md"))
+    assert fm.get("disable-model-invocation") == "true"
+
+
+def test_templateが登録名とロゴを検査する():
+    text = read(PLUGIN / "skills" / "template" / "SKILL.md")
+    for phrase in (
+        "`..`",
+        "予約名",
+        "SVG",
+        "20 KB",
+        "base64",
+        "承認",
+        "削除する",
+        "大文字小文字",
+    ):
+        assert phrase in text, phrase
+
+
+def test_createがテンプレートを選ばせて署名とロゴを別々に聞く():
+    text = create_text()
+    for phrase in ("登録済み", "署名", "ロゴ", "別々", "data-template"):
+        assert phrase in text, phrase
+    assert "/html-report:template" in text
+
+
+def test_READMEがテンプレートと消える警告を書く():
+    readme = read(ROOT / "README.md")
+    assert "/html-report:template" in readme
+    assert "登録したテンプレート" in readme
+
+
+def test_create保存先を聞いたときの回答も同じ検査を通す():
+    save = create_steps()["保存"]
+    assert "聞いたときの回答は" in save
+    assert "同じ検査を通す" in save
+
+
+def test_create保存先をBashに渡す形にそろえる():
+    save = create_steps()["保存"]
+    assert "末尾の区切りなし" in save
+    assert "`pwd` の `/d/...` 形ではなく" in save
+    assert "`~` は、下の 8.3 の短い名前の検査で扱う" in save
+
+
+def test_createが署名の要素に印を付け_ロゴを確かめる():
+    steps = create_steps()
+    assert "テンプレートの有無にかかわらず" in steps["生成"]
+    assert "naturalWidth" in steps["検証"]
+    assert "display: none !important" in steps["生成"]

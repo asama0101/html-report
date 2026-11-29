@@ -142,6 +142,16 @@ def find_record_problems(html: str) -> list[str]:
         bad = [c for c in colors if not _COLOR.fullmatch(c)]
         if bad:
             problems.append(f"記録: design.colors に色コードでない値: {', '.join(bad)}")
+    if "template" in record and not isinstance(record["template"], str):
+        problems.append("記録: template が文字列でない")
+    if "logo" in record and not isinstance(record["logo"], bool):
+        problems.append("記録: logo が真偽値でない")
+    if "signature" in record:
+        signature = record["signature"]
+        if not isinstance(signature, dict) or not all(
+            isinstance(v, str) for v in signature.values()
+        ):
+            problems.append("記録: signature が文字列の値を持つオブジェクトでない")
     sources = record.get("sources")
     if not _is_string_list(sources):
         problems.append("記録: sources が文字列の配列でない")

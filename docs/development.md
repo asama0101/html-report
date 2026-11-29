@@ -11,6 +11,7 @@
 ## 構成
 
 - `plugins/html-report/skills/create/SKILL.md`: レポートを作る手順の目次と、守ること・止まるとき。手順2〜10 の詳細は `skills/create/references/`（`materials.md`・`generate.md`・`verify.md`・`select.md`）に分けてある。手順7 の DOM 検査だけは、`browser_evaluate` に渡す関数 `dom-check.js` にしてある。
+- `plugins/html-report/skills/template/SKILL.md`: 署名とロゴのテンプレートの登録・一覧・削除。保存先は `${CLAUDE_PLUGIN_DATA}/templates/`。`create` が一覧ファイルと各ファイルを Read で読む。
 - `plugins/html-report/skills/doctor/SKILL.md`: 環境の点検。Claude が利用可能なツールとスキルを見て判定するので、スクリプトはない（plugin-rules A4 の例外）。
 - `tests/check_html.py`: 作った HTML の検査（外部読み込み・外部への送信など）。`--record` を付けると、作り直しの記録の形も見る。`tests/SCENARIOS.md` は手動の受入シナリオ。
 
@@ -21,3 +22,7 @@
 - `plugins/html-report/.claude-plugin/plugin.json` の `version`
 - `pyproject.toml` の `version`
 - `plugins/html-report/skills/doctor/SKILL.md` の表示例（`[情報] プラグインのバージョン: v…`）
+
+## Playwright MCP の版を上げる
+
+候補の版で、検証（`file://` で開く）と `/html-report:doctor` の動作を確かめてから、3 本のプラグイン（grill-spec・html-report・pptx-maker）の README の登録コマンドを、同じ版にそろえて直す。上の「版を上げる」は、このプラグイン自体の版の手順で、別のもの。

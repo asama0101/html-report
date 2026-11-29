@@ -67,5 +67,5 @@
   <text x="668" y="330" text-anchor="middle" font-size="15" font-weight="700">YYYY-MM-DD-題名.html</text>
   <text x="668" y="352" text-anchor="middle" font-size="13">選んだ案だけが残る</text>
 
-  <text x="400" y="388" text-anchor="middle" font-size="12" class="m">保存先は、実行したフォルダの直下。選ばれなかった案は削除される</text>
+  <text x="400" y="388" text-anchor="middle" font-size="12" class="m">保存先は、依頼文に書かなければ、実行したフォルダの直下。選ばれなかった案は削除される</text>
 </svg>

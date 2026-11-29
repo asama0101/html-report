@@ -312,3 +312,38 @@ def test_main_with_record_flag(tmp_path, capsys):
     path.write_text(wrap("<p>x</p>"), encoding="utf-8")
     assert main(["check_html.py", str(path), "--record"]) == 1
     assert "NG: 記録: ない" in capsys.readouterr().out
+
+
+def test_record_with_signature_has_no_problems():
+    record = copy.deepcopy(RECORD)
+    record["signature"] = {"author": "山田太郎", "department": "営業企画部"}
+    assert find_record_problems(with_record(json.dumps(record))) == []
+
+
+@pytest.mark.parametrize("value", ["山田太郎", {"author": 1}, ["山田太郎"]])
+def test_bad_signature_is_reported(value):
+    record = copy.deepcopy(RECORD)
+    record["signature"] = value
+    assert find_record_problems(with_record(json.dumps(record))) == [
+        "記録: signature が文字列の値を持つオブジェクトでない"
+    ]
+
+
+def test_record_with_template_and_logo_has_no_problems():
+    record = copy.deepcopy(RECORD)
+    record["template"] = "営業部"
+    record["logo"] = True
+    assert find_record_problems(with_record(json.dumps(record))) == []
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "expected"),
+    [
+        ("template", 1, "記録: template が文字列でない"),
+        ("logo", "true", "記録: logo が真偽値でない"),
+    ],
+)
+def test_bad_template_fields_are_reported(key, value, expected):
+    record = copy.deepcopy(RECORD)
+    record[key] = value
+    assert find_record_problems(with_record(json.dumps(record))) == [expected]
