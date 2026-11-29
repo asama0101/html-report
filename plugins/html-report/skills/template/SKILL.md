@@ -43,7 +43,7 @@ allowed-tools: Read(${CLAUDE_PLUGIN_DATA}/templates/**)
 ### 手順2: 一覧
 目的: 登録済みのテンプレートを見せる。
 
-`${CLAUDE_PLUGIN_DATA}/templates/index.json` を Read で読む。読めないとき、または名前がないときは、「登録したテンプレートはない」と伝える。名前があるときは、各 `template.json` を Read で読み、名前・作成者・部署・ロゴの有無を 1 行ずつ出す。
+`${CLAUDE_PLUGIN_DATA}/templates/index.json` を Read で読む。読めないとき、または名前がないときは、「登録したテンプレートはない」と伝える。名前があるときは、各 `template.json` を Read で読み、名前・作成者・部署・ロゴの有無を 1 行ずつ出す。読めないものは、「壊れている」と 1 行出す。
 
 ### 手順3: 登録
 目的: 名前・署名・ロゴを決め、検査して保存する。
@@ -66,9 +66,10 @@ allowed-tools: Read(${CLAUDE_PLUGIN_DATA}/templates/**)
    - Bash: `mkdir -p "${CLAUDE_PLUGIN_DATA}/templates/<名前>"`（保存先のフォルダを作る）。
    - ロゴがあるときは、Bash で、ロゴファイルを作る（画像を base64 にして保存する）: `printf 'data:image/<png・jpeg・webp>;base64,' > "${CLAUDE_PLUGIN_DATA}/templates/<名前>/logo.txt"` のあと、`base64 -w0 "<ロゴのパス>" >> "${CLAUDE_PLUGIN_DATA}/templates/<名前>/logo.txt"`。
    - 上書きで、前のロゴがあり、今回はロゴがないときは、Bash の `rm "${CLAUDE_PLUGIN_DATA}/templates/<名前>/logo.txt"` で、前のロゴファイルを消す。
-   - Write: 設定ファイル `template.json` を書く。
-   - Write: 一覧ファイル `index.json` に、名前を足す（既にあれば、そのまま）。読めないときは、新しく作る。
-6. 保存した名前と、署名・ロゴの有無を伝える。
+   - Write: 設定ファイル `template.json` を書く。値は JSON として直列化する（`"`・`\`・改行を含む値はエスケープする。改行・制御文字を含む署名は受けない）。
+   - Write: 一覧ファイル `index.json` に、名前を足す（既にあれば、そのまま）。ファイルがないときは、新しく作る。JSON として読めないときは、上書きせず、利用者に伝えて止まる。
+6. ロゴを保存したときは、Bash の `wc -c < "${CLAUDE_PLUGIN_DATA}/templates/<名前>/logo.txt"` で、接頭辞（`data:image/png;base64,` など）より大きいことを確かめる。大きくないときは、失敗として伝え、`rm` で `logo.txt` を消し、設定ファイルの `logo` を外す。
+7. 保存した名前と、署名・ロゴの有無を伝える。
 
 ### 手順4: 削除
 目的: 登録したテンプレートを消す。

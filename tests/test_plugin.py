@@ -894,3 +894,17 @@ def test_create保存先を聞いたときの回答も同じ検査を通す():
     save = create_steps()["保存"]
     assert "聞いたときの回答は" in save
     assert "同じ検査を通す" in save
+
+
+def test_create保存先をBashに渡す形にそろえる():
+    save = create_steps()["保存"]
+    assert "末尾の区切りなし" in save
+    assert "`pwd` の `/d/...` 形ではなく" in save
+    assert "`~` は、下の 8.3 の短い名前の検査で扱う" in save
+
+
+def test_createが署名の要素に印を付け_ロゴを確かめる():
+    steps = create_steps()
+    assert "テンプレートの有無にかかわらず" in steps["生成"]
+    assert "naturalWidth" in steps["検証"]
+    assert "display: none !important" in steps["生成"]
