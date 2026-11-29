@@ -49,6 +49,7 @@
   `{"plans": [{"name": str, "desc": str, "broken": bool, "file": str}], "signature": null | {"default": bool}, "logo": null | {"default": bool}, "saveDir": str}`
   （`null` ならチェックを出さない。`saveDir` が空なら空欄。`<` は `\u003c`）。
 - Produces: `window.__handoff`（SPEC の形: `pick`・`signature`・`logo`・`saveDir`・`crossDrive`・`redo`）と、`window.__reject(message: string, opts?: {crossDrive?: boolean}): void`（`__handoff` を消し、欄を有効に戻し、理由を出す。`opts.crossDrive` が真なら「別のドライブに保存する」のチェックを出す。入力済みの値は残す）。
+- Produces: 「参照…」ボタンが `window.__request = {type: "browse"}` を置き（参照と保存のボタンを無効にし、案内を出す）、`window.__setDir(path: string | null): void` が `__request` を消してボタンを戻し、`path` があれば保存先の入力欄に入れる。
 
 - [ ] **Step 1: 失敗するテストを書く** `tests/test_compare_template.py`。`TEMPLATE = PLUGIN/"skills/create/compare-template.html"` を読み、次をテスト名つきで確かめる。
   - `test_CSPが決めた文字列と一致する`: meta の `content` が Global Constraints の文字列と等しい。
@@ -60,8 +61,10 @@
   - `test_保存先の欄と表示中の案で保存と作り直すがある`: ボタンの文言「表示中の案で保存」「作り直す」と、`crossDrive`・`redo`・`saveDir`・`pick`・`signature`・`logo` の語がある。
   - `test_案が1つだけでも保存と作り直しのボタンがある`（Review Focus 2）: 上のボタンは、案の数に依らず固定の要素として書かれている（データから作らない）。
   - `test_iframeの幅は1280px`: `1280` が iframe のスタイルにある。
+  - `test_操作がタブより前にある`: 署名・ロゴ・保存先・「表示中の案で保存」のボタンの要素が、タブの要素より、ソース上で前にある。
+  - `test_参照ボタンが依頼を置き_setDirが戻す`: `参照` の文言、`window.__request`、`window.__setDir`、`type: "browse"`（引用符は問わない）が文字列にある。`__setDir` は、入力欄へ代入するとき `.value` を使い、`innerHTML` を使わない。
 - [ ] **Step 2:** `.venv/Scripts/python -m pytest tests/test_compare_template.py -q`。Expected: ファイルがなく FAIL。
-- [ ] **Step 3: テンプレートを書く。** 画面は SPEC の「画面」の図のとおり。次の動作を固定の JS で書く: タブで `iframe` の `src` を替える（説明と崩れの注記も替える）。「表示中の案で保存」で `__handoff` を置き、欄を無効にして「受け取りました。Claude の画面に戻ってください」と出す。`saveDir` が空なら押せない。「作り直す」は `redo` に 2000 文字までの空でない文字列があるときだけ押せて、`pick` は `null`。署名・ロゴのチェックは、データが `null` でないものだけ出し、近くに「表示の切り替えは、保存した HTML に反映されます」と書く。ドライブの確認は `__reject` の `opts.crossDrive` で出す。データの文字列は `textContent` だけで出す。
+- [ ] **Step 3: テンプレートを書く。** 画面は SPEC の「画面」の図のとおり。次の動作を固定の JS で書く: タブで `iframe` の `src` を替える（説明と崩れの注記も替える）。「表示中の案で保存」で `__handoff` を置き、操作欄を無効にして、ボタンの横に「確認しています…」とだけ出す（受け取りの画面やポップアップは出さない）。`saveDir` が空なら押せない。「作り直す」は `redo` に 2000 文字までの空でない文字列があるときだけ押せて、`pick` は `null`。署名・ロゴのチェックは、データが `null` でないものだけ出し、近くに「表示の切り替えは、保存した HTML に反映されます」と書く。ドライブの確認は `__reject` の `opts.crossDrive` で出す。データの文字列は `textContent` だけで出す。
 - [ ] **Step 4:** Step 2 のコマンドで PASS。
 - [ ] **Step 5:** `git add plugins/html-report/skills/create/compare-template.html tests/test_compare_template.py` → `git commit -m "feat: 比較ページのテンプレートを追加"`。
 
@@ -101,11 +104,13 @@
   - `test_createが案を開くコマンドを誤らない` を、`test_createが比較ページを開いて待つ` に替える。`select` に `compare-template.html`・`browser_navigate`・`sandbox`・`window.__handoff`・待ちの関数の文字列（SPEC のとおり）・`100 秒`・`18 回`・`30 分`・`__reject` がある。`start ""` と `cmd /c` の注意は消える（`"start " not in select`）。
   - `test_createの選択の規則` を直す: 「選ばなかった案のファイルは、このあと削除する（元に戻せない）」と「案のファイルをすべて残し」の確認を外し、`"作り直す"`・`"redo"`・`"毎回行う"`・`"依頼文にデザインの指定があるときも省かない"` を確かめる。作業フォルダを残す場合の「素材の内容が入っている」がある。
   - 新規 `test_create選択が値を検証し保存先を検査する`（Review Focus 3・4）: `select` に `pick`・`signature`・`logo`・`crossDrive`・`2000 文字`・`mv -n`・「移動元が消えた」・`-2`・`__reject`・「別のドライブです。保存してよければチェックしてください」がある。
+  - 新規 `test_create選択画面を受け入れたあとに閉じる`: `select` に `browser_close` があり、「受け取りました」がない。保存先を拒否するときは閉じず `__reject` で戻す、という記述がある。
+  - 新規 `test_create参照ボタンがフォルダ選択を開く`: `select` に `window.__request`・`__setDir`・`FolderBrowserDialog`・`-STA`・`TopMost`・`timeout`・`600000`・`起動したフォルダ`・「ページの値は、コマンドに渡さない」がある。待ちの関数が `request` を返す形（`{request: window.__request}`）で書かれている。コマンドの文字列に、`<保存先>` や `saveDir` が入っていない。
   - 新規 `test_create選択の例外がある`（Review Focus 2・5）: `select` に「案が 1 つだけ」「`browser_evaluate` がエラー」「AskUserQuestion」「起動したフォルダ」「続行」がある。
   - 新規 `test_create後始末が空の作業フォルダだけrmdirする`: `steps["後始末"]` に `rmdir`、「再帰なし」、「案名のない」、「1 つずつ」がある。
   - `test_createがテンプレートを選ばせて署名とロゴを別々に聞く`: 「別々」の確認を、`select` の「署名」「ロゴ」「チェック」「依頼文に署名が書かれているときは」「記録の `logo` が `false`」に替える。
 - [ ] **Step 2:** `.venv/Scripts/python -m pytest tests/test_plugin.py -q -k "比較ページ or 選択 or 後始末 or テンプレートを選ばせて"`。Expected: FAIL。
-- [ ] **Step 3: `select.md` の手順8・10 を、SPEC の「流れ」「比較ページ」「決めた内容の渡し方」「保存先の検査とやり直し」「例外の扱い」で書き直す。** 手順の順: (1) `compare-template.html` を Read し、データを差し込んで作業フォルダへ Write。(2) `browser_navigate` で開き、「Playwright のブラウザのウィンドウで選んでください」と伝える。(3) 待ちの関数を繰り返す。(4) 読んだ値を検証する。(5) 保存先を検査する（手順6 の検査）。(6) 「しない」の署名・ロゴを直し、手順9 と同じ再検証をする。(7) `mv -n` で `YYYY-MM-DD-題名.html` へ移し、移動元が消えたかを確かめる。冒頭に、読むのは手順8 に入る直前であることを残す。`${` は書かない。
+- [ ] **Step 3: `select.md` の手順8・10 を、SPEC の「流れ」「比較ページ」「決めた内容の渡し方」「保存先を GUI で選ぶ」「保存先の検査とやり直し」「例外の扱い」で書き直す。** `start` の注意（「`cmd /c` と PowerShell は使わない」）は消し、PowerShell はフォルダ選択のときだけ使うと書く。 手順の順: (1) `compare-template.html` を Read し、データを差し込んで作業フォルダへ Write。(2) `browser_navigate` で開き、「Playwright のブラウザのウィンドウで選んでください」と伝える。(3) 待ちの関数を繰り返す。(4) 読んだ値を検証する。(5) 保存先を検査する（手順6 の検査）。(6) 「しない」の署名・ロゴを直し、手順9 と同じ再検証をする。(7) `mv -n` で `YYYY-MM-DD-題名.html` へ移し、移動元が消えたかを確かめる。(8) `browser_close` で選択画面を閉じる（受け取りの画面は出さない。保存先を拒否するときは閉じず、`__reject` で戻す。「作り直す」のときは、依頼を受けた時点で閉じる）。冒頭に、読むのは手順8 に入る直前であることを残す。`${` は書かない。
 - [ ] **Step 4:** Step 2 のコマンドで PASS。
 - [ ] **Step 5:** commit: `feat: 案の選択を比較ページに替える（手順8・10）`。
 
@@ -124,6 +129,7 @@
   - 新規 `test_createの用語表に比較ページと作業フォルダがある`。
   - 新規 `test_createの止まるときが作業フォルダを指す`: 「止まるときの後始末」に「作業フォルダのパス」があり、「案ごとの保存先の絶対パス」がない。
   - `test_create保存先を依頼文で指定できる`（既存）と `test_READMEが保存先の既定を書く`: 落ちる場合は、新しい挙動（初期値・ページの入力欄）に合わせる。
+  - 新規 `test_createはbrowser_closeを事前承認する`: `allowed-tools` に `mcp__playwright__browser_close` がある（`browser_navigate` は、今までどおりない）。`SKILL.md` の `allowed-tools` に足す。
   - `test_createの先頭が5000文字以内` は変えない（これが上限の番人）。
 - [ ] **Step 2:** `.venv/Scripts/python -m pytest tests/test_plugin.py -q`。Expected: 上の新規・変更テストが FAIL。
 - [ ] **Step 3: `SKILL.md` を直す。** SPEC の「変更するファイル」の列挙どおり: 用語表（比較ページ・作業フォルダ）、「守ること」の質問の列挙と「保存はローカルのファイルだけ」の説明、「止まるとき」（手順3 の AskUserQuestion。手順8 は、`browser_evaluate` のエラーで AskUserQuestion に替わる）、「止まるときの後始末」、流れの表（手順6・8・10 の「やること」と「終わりの目印」）、「使うファイル」（`start` の段落を、作業フォルダ・`compare-template.html`・比較ページを開く説明に替える）、手順6〜11 の節の説明、手順11 の「保存先は『なし』」。5000 文字を超えるときは、手順の表の文を短くする・「止まるときの後始末」の文を `select.md` へ移す、で収める。
@@ -159,8 +165,10 @@
   - 案が 1280px 幅で、直接開いたときと同じ見た目。
   - 保存先に `C:\Windows`・`..\x`・`NUL`・`D:/out`（`/` 区切り）を入れたときの拒否と正規化。拒否のあとも、案・署名・ロゴの選択が残る。
   - 別のドライブでチェックが出て、チェックなしでは拒否される。
+  - 「参照」で、フォルダ選択がほかのウィンドウの前に出る。日本語のフォルダ名が文字化けしない。取り消しで入力欄が変わらない。PowerShell の確認が、どう出るか（SPEC の手動確認 9）。
   - 同名ファイルがあるとき `-2` で保存され、報告に出る。
   - 「作り直す」で案が作り直され、比較ページが開き直る。
+  - 保存先が受け入れられたあと、選択画面が自動で閉じ、確認のポップアップが出ない。
   - 終了後、作業フォルダが消え、保存先に選ばれなかった案がない。
   - 結果を、手順ごとに記録する。
 - [ ] **Step 3:** 結果を SPEC の「確かめること」に書き（確認済み・未確認を区別する）、commit: `docs: 比較ページの実機確認の結果を SPEC に追記`。直す点が出たら、該当の Task に戻って直す。
