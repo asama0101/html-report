@@ -584,7 +584,12 @@ def test_createの使うファイルが圧縮のあとの読み直しを案内�
     files = section(read(CREATE), "使うファイル")
     assert "`${CLAUDE_PLUGIN_ROOT}/skills/create/SKILL.md` を Read で読み直し" in files
     assert "`${CLAUDE_PLUGIN_ROOT}/skills/create/dom-check.js`" in files
-    assert 'start "" "<ファイル名>"' in files
+    for phrase in (
+        "compare-template.html",
+        "${CLAUDE_PLUGIN_DATA}/work/",
+        "作業フォルダ",
+    ):
+        assert phrase in files, phrase
     assert "使う直前に、その内容が会話に見えなければ、読み直す" in files
 
 
@@ -830,24 +835,34 @@ def test_create保存先を依頼文で指定できる():
     assert "カレントフォルダのパスを 1 回だけ確かめる" not in save
 
 
-def test_createの質問の場所が保存先の確認を含む():
+def test_createの質問の列挙が残る質問だけ():
     line = next(
         ln
         for ln in create_text().splitlines()
         if ln.startswith("- AskUserQuestion で聞くのは")
     )
-    assert "2 か所だけ" not in line
-    for phrase in (
-        "手順3",
-        "テンプレート",
-        "記録",
-        "保存先",
-        "上書き",
-        "ドライブ",
-        "手順8",
-    ):
+    for phrase in ("手順3", "テンプレート", "記録", "30 分", "browser_evaluate"):
         assert phrase in line, phrase
+    for phrase in ("保存先", "上書き", "ドライブ"):
+        assert phrase not in line, phrase
     assert "カレントフォルダ直下" not in create_text()
+
+
+def test_createの用語表に比較ページと作業フォルダがある():
+    terms = section(read(CREATE), "用語")
+    assert "| 比較ページ |" in terms
+    assert "| 作業フォルダ |" in terms
+
+
+def test_createの止まるときが作業フォルダを指す():
+    stop = section(read(CREATE), "止まるとき")
+    assert "作業フォルダのパス" in stop
+    assert "案ごとの保存先の絶対パス" not in stop
+
+
+def test_createはbrowser_closeを事前承認する():
+    tools = frontmatter(read(CREATE))["allowed-tools"].split()
+    assert "mcp__playwright__browser_close" in tools
 
 
 def test_READMEが保存先の既定を書く():
