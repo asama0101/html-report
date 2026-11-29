@@ -33,7 +33,7 @@
 - Node.js 20 以上（動作確認は 24.13.1）、Chrome または Edge
 - ネットワーク接続（Playwright MCP の取得と、`/html-report:doctor` の最新バージョンの確認に使う）
 - `artifact-design` スキル（Claude Code に同梱。`/skills` の一覧にあること）
-- 任意: Python 3（1000 行超の CSV の集計）、`dataviz`・`artifact-diagramming` スキル（グラフと図の指針）、Git（オフライン導入の clone）
+- 任意: Python 3（1000 行超の CSV の集計と、XLSX・PPTX の読み取り。XLSX は `openpyxl`、PPTX は `python-pptx` が要る。`pip install openpyxl python-pptx` で入れる。版は固定しない。読めなくなったときは、この行を見直す。Python の実行は、そのつど承認が要る）、`dataviz`・`artifact-diagramming` スキル（グラフと図の指針）、Git（オフライン導入の clone）
 
 ### 1. プラグインを入れる
 
@@ -83,7 +83,7 @@ claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestri
 
 保存先は、依頼文に書かなければ、Claude Code を起動したフォルダ。
 
-素材は、CSV・Markdown・テキスト・画像（PNG・JPG）・XLSX・PPTX・HTML を読める。上にない形式は、読めるか試す。
+素材は、CSV・Markdown・テキスト・画像（PNG・JPG）・PDF・XLSX・PPTX・HTML を読める。XLSX・PPTX は Python のライブラリが要る（導入方法の任意の項目）。上にない形式は、読めるか試す。
 
 注意: 最後の段階で、選ばなかった案のファイルが削除される。削除したファイルは元に戻せないので、残したい案は、選ぶ前に別の場所へコピーする。
 

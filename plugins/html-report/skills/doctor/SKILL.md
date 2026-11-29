@@ -1,6 +1,6 @@
 ---
 name: doctor
-description: html-report が動く環境かを点検し、足りないものと対処の手順を出す。Playwright MCP・artifact-design・dataviz・artifact-diagramming の有無（と OS）と、GitHub をマーケットプレイスに登録していれば最新版かどうかを、項目ごとに伝える。「環境を点検して」「doctor」「動かない原因を調べて」と頼まれたときに使う。何も変更しない（Playwright がファイルを作ることはある）。レポートの作成には使わない（create）。Windows 専用。
+description: html-report が動く環境かを点検し、足りないものと対処の手順を出す。Playwright MCP・artifact-design・dataviz・artifact-diagramming・openpyxl・python-pptx の有無（と OS）と、GitHub をマーケットプレイスに登録していれば最新版かどうかを、項目ごとに伝える。「環境を点検して」「doctor」「動かない原因を調べて」と頼まれたときに使う。何も変更しない（Playwright がファイルを作ることはある）。レポートの作成には使わない（create）。Windows 専用。
 disable-model-invocation: true
 ---
 
@@ -31,7 +31,8 @@ html-report の動作に必要な環境を点検し、結果を、共通の行�
 | 3 `artifact-design` の確認 | スキルの一覧を確かめる | `artifact-design` の行を出した |
 | 4 `dataviz` の確認 | スキルの一覧を確かめる | `dataviz` の行を出した |
 | 5 `artifact-diagramming` の確認 | スキルの一覧を確かめる | `artifact-diagramming` の行を出した |
-| 6 プラグインのバージョンの確認 | 現在のバージョンと、GitHub の最新を比べる | バージョンの行を出した |
+| 6 Python ライブラリの確認 | `openpyxl` と `python-pptx` が使えるかを確かめる（XLSX・PPTX を読むときだけ要る） | `openpyxl` と `python-pptx` の行を出した |
+| 7 プラグインのバージョンの確認 | 現在のバージョンと、GitHub の最新を比べる | バージョンの行を出した |
 
 ## 手順
 
@@ -66,7 +67,12 @@ Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
 
 スキルの一覧にあれば `[OK]`、なければ `[任意]`（未導入でも動く）。
 
-### 手順6: プラグインのバージョンの確認
+### 手順6: Python ライブラリの確認
+目的: XLSX・PPTX を読むための Python ライブラリがあるかを確かめる（なくても動く）。
+
+`python -I -c "import openpyxl"` と `python -I -c "import pptx"` を Bash で実行する。使えれば `[OK]`、使えなければ `[任意]`（XLSX・PPTX を読むときだけ要る）。Python が見つからないときも `[任意]`。承認の確認が出る。承認されないときは `[任意]`（確認できなかった）にする。
+
+### 手順7: プラグインのバージョンの確認
 目的: html-report 本体の現在のバージョンと、GitHub 上の最新を比べる。
 
 読み取りだけを行う。行の頭は `[情報] プラグインのバージョン: v<現在のバージョン>`。次の順に調べる（番号は、この手順の中の番号）。
@@ -93,6 +99,10 @@ Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
   → README の「導入方法」の冒頭を見る
 [任意] dataviz: 未導入（なくても動く）
 [任意] artifact-diagramming: 未導入（なくても動く）
+[任意] openpyxl: 未導入（XLSX を読むときだけ要る）
+  → pip install openpyxl を実行する
+[任意] python-pptx: 未導入（PPTX を読むときだけ要る）
+  → pip install python-pptx を実行する
 [情報] プラグインのバージョン: v0.2.0（最新です）
 ```
 

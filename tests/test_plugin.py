@@ -800,3 +800,43 @@ def test_createの質問の場所が保存先の確認を含む():
 
 def test_READMEが保存先の既定を書く():
     assert "保存先は、依頼文に書かなければ" in read(ROOT / "README.md")
+
+
+def test_createがXLSXとPPTXの読み方と依存を書く():
+    recv = create_steps()["依頼の受け取り"]
+    for phrase in ("openpyxl", "python-pptx", "パスは引数で渡す"):
+        assert phrase in recv, phrase
+    prerequisites = read(ROOT / "README.md").split("## 導入方法")[1]
+    assert "openpyxl" in prerequisites
+    assert "python-pptx" in prerequisites
+
+
+def test_createがPython実行に承認が要ることを書く():
+    recv = create_steps()["依頼の受け取り"]
+    assert "承認" in recv
+    assert "読めなかったファイル" in recv
+    assert "承認" in read(ROOT / "README.md").split("## 導入方法")[1]
+
+
+def test_doctorがPythonライブラリを任意で点検する():
+    doctor = read(PLUGIN / "skills" / "doctor" / "SKILL.md")
+    assert "openpyxl" in doctor
+    assert "python-pptx" in doctor or "import pptx" in doctor
+    assert "[任意] openpyxl" in doctor
+
+
+def test_READMEがPythonライブラリの版を固定しない():
+    readme = read(ROOT / "README.md")
+    assert "pip install openpyxl python-pptx" in readme
+    assert "版は固定しない" in readme
+    assert "openpyxl==" not in readme
+    assert "python-pptx==" not in readme
+
+
+def test_createがPDFの読み方を書く():
+    recv = create_steps()["依頼の受け取り"]
+    for phrase in ("PDF は Read で読む", "20 ページずつ", "上限は設けない"):
+        assert phrase in recv, phrase
+    pdf_line = next(ln for ln in recv.splitlines() if "PDF は Read で読む" in ln)
+    assert "読まずに" not in pdf_line
+    assert "PDF" in read(ROOT / "README.md").split("## 使い方")[1]
