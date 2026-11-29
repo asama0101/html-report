@@ -6,7 +6,7 @@
 手順7 で検査の不正が残った案を除いた案を、比較ページに載せる。不正が残った案は、載せない（手順7 で削除できなかったときは、残っているパスを手順11 で伝える）。案と比較ページは、作業フォルダにある（保存先には置かない）。
 
 #### 比較ページを書いて開く
-1. `compare-template.html`（「使うファイル」のパス）を Read する。`<script type="application/json" id="data">` の中の JSON だけを差し込み、作業フォルダへ `compare.html` で Write する。JSON 以外は変えない（案は、テンプレートが `<iframe sandbox="allow-scripts">` で表示する）。差し込む JSON は、JSON として直列化する（`\` は `\`、`"` は `\"`）。そのうえで `<` は `\u003c` に直す。
+1. `compare-template.html`（「使うファイル」のパス）を Read する。`<script type="application/json" id="data">` の中の JSON だけを差し込み、作業フォルダへ `compare.html` で Write する。JSON 以外は変えない（案は、テンプレートが `<iframe sandbox="allow-scripts">` で表示する）。差し込む JSON は、JSON として直列化する（`\` は `\\`、`"` は `\"`）。そのうえで `<` は `\u003c` に直す。
    - `plans`: 案の一覧。各案は `{"name": 案名, "desc": 手順4 で書いた 1〜2 行の説明, "broken": 崩れが残っているか, "file": 手順6 で書いたファイル名}`。
    - `signature`・`logo`: チェックを出すときだけ `{"default": 真偽値}`、出さないときは `null`。下の「署名とロゴのチェック」に従う。
    - `saveDir`: 保存先の初期値。依頼文の保存先、なければ起動したフォルダ（`X:\` 形に直した値）。依頼文に保存先が 2 つ以上あるとき、または初期値が手順6 の保存先の検査に通らないときは、空にする。
@@ -51,7 +51,7 @@
    `powershell.exe -NoProfile -STA -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Windows.Forms; $o=New-Object System.Windows.Forms.Form; $o.TopMost=$true; $d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description="保存先のフォルダを選んでください"; $d.SelectedPath="<起動したフォルダ>"; if($d.ShowDialog($o) -eq "OK"){$d.SelectedPath}'`
 
    `TopMost` の所有ウィンドウを渡すのは、ダイアログがほかのウィンドウの後ろに隠れないようにするため。
-3. 出力の 1 行を、選ばれた絶対パスとする。空（取り消し）、またはエラーのときは、パスなしにする。
+3. 出力の 1 行を、選ばれた絶対パスとする。PowerShell の出力は行末が CRLF なので、行末の改行（`\r`）と前後の空白を除く。空（取り消し）、またはエラーのときは、パスなしにする。
 4. `browser_evaluate` で `window.__setDir(<パスの JSON 文字列>)` を呼ぶ（パスなしは `window.__setDir(null)`）。ページが、ボタンを有効に戻し、パスがあれば保存先の入力欄に入れる。
 5. 入れた値の検査は、ここでは行わない。「表示中の案で保存」が押されたあとの検査に通す。
 6. 続けて、待ちの関数に戻る。

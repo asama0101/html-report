@@ -1002,6 +1002,15 @@ def test_create選択が準備を確かめ_消えたページを扱う():
     )
 
 
+def test_create選択はJSONの円記号を二重にし_フォルダ選択の出力の改行を除く():
+    select = create_steps()["選択"]
+    bs = chr(92)
+    assert f"`{bs}` は `{bs * 2}`" in select
+    assert f"`{bs}` は `{bs}`、" not in select
+    for phrase in ("CRLF", "行末の改行", "空白を除く"):
+        assert phrase in select, phrase
+
+
 def test_create作業フォルダの親を先に作り_fileは実際の名前で照合する():
     steps = create_steps()
     assert "親の `work` のフォルダがなければ" in steps["保存"]
