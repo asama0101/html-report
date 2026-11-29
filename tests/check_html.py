@@ -116,7 +116,8 @@ def find_record_problems(html: str) -> list[str]:
     if not isinstance(record, dict):
         return ["記録: JSON として読めない"]
     problems = []
-    if record.get("version") != 1:
+    version = record.get("version")
+    if type(version) is not int or version != 1:
         problems.append("記録: version が 1 でない")
     if not _is_text(record.get("created")):
         problems.append("記録: created がない")

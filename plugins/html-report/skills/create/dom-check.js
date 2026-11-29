@@ -3,6 +3,8 @@
   // 戻り値: { violations, protocol, file }。violations が空で、protocol が "file:" で、
   // file が保存したファイル名と一致すれば通る（一致しなければ、移動したので不正）。
   const violations = [];
+  const csp = [];
+  const requiredCsp = "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
   const add = (el, why) => violations.push(el.localName + ": " + why);
 
   // template と noscript は、中身が querySelectorAll で走査されないため、要素ごと不正にする。
@@ -45,6 +47,8 @@
       if (tag === "meta" && name === "http-equiv") {
         if (attr.value.trim().toLowerCase() !== "content-security-policy") {
           add(el, "http-equiv=" + attr.value);
+        } else {
+          csp.push((el.getAttribute("content") || "").replace(/\s+/g, " ").trim());
         }
       }
       if (name.endsWith("href") || name === "src") checkUrl(el, name, attr.value);
@@ -66,6 +70,11 @@
         }
       }
     }
+  }
+
+  // CSP の meta は 1 つだけで、SKILL.md の「守ること」の文字列と同じであること。
+  if (csp.length !== 1 || csp[0] !== requiredCsp) {
+    violations.push("meta: Content-Security-Policy が決めた文字列と違う（" + csp.length + " 個）");
   }
 
   return {

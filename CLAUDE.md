@@ -15,7 +15,7 @@ Claude Code 用プラグイン `html-report`（`plugins/html-report/`）。依�
 - SKILL.md の環境の判定方法は、create と doctor で同じ文面にそろえる。
 - `skills/create/SKILL.md`・`references/*.md`・`dom-check.js` を変えたら、README の図（`docs/images/`）を見直す。
 - 規則は `~/.claude/reference/plugin-rules.md`。SKILL.md や README を直したら、テストを先に流す。
-- `docs/superpowers/`・`docs/grill-spec/` は `.gitignore` の対象（作業メモの置き場）。
+- `docs/superpowers/`・`docs/spec-grill/` は `.gitignore` の対象（作業メモの置き場）。
 
 ## 作業の前に読むファイル
 
