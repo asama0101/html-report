@@ -136,12 +136,25 @@ def doctor_step(number):
     return m.group(1)
 
 
-def test_createが案を開くコマンドを誤らない():
+def test_createが比較ページを開いて待つ():
     select = create_steps()["選択"]
-    assert 'cd "<保存先のフォルダ>"' in select
-    assert 'start "" "<ファイル名>"' in select
-    assert 'start "" "<パス>"' not in select
-    assert "`cmd /c` と PowerShell は使わない" in select
+    for phrase in (
+        "compare-template.html",
+        "browser_navigate",
+        "sandbox",
+        "window.__handoff",
+        "() => new Promise(r => { const t = Date.now(); (function p() {"
+        " if (window.__handoff !== undefined) return r({handoff: window.__handoff});"
+        " if (window.__request) return r({request: window.__request});"
+        " if (Date.now() - t > 100000) return r(null); setTimeout(p, 500); })(); })",
+        "100 秒",
+        "18 回",
+        "30 分",
+        "__reject",
+    ):
+        assert phrase in select, phrase
+    assert "start " not in select
+    assert "cmd /c" not in select
 
 
 def test_createが開く前にJSの危険な書き方を確かめさせる():
@@ -328,14 +341,12 @@ def test_createの選択の規則():
     steps = create_steps()
     select = steps["選択"]
     assert "AskUserQuestion" in select
-    assert "その他" in select
     assert (
         "作り直す前の案のファイルは、作り直した案を保存する前に、"
         "手順6 で自分が保存した案のパスを、1 つずつ指定して削除する"
     ) in select
-    assert "選ばなかった案のファイルは、このあと削除する（元に戻せない）" in select
-    assert "案のファイルをすべて残し" in select
-    assert "削除するコマンド" in select
+    for phrase in ("作り直す", "redo", "素材の内容が入っている", "削除するコマンド"):
+        assert phrase in select, phrase
     assert "毎回行う" in select
     assert "依頼文にデザインの指定があるときも省かない" in select
     assert (
@@ -357,7 +368,7 @@ def test_create保存の規則():
     assert "上書きしてよいか" not in text
     assert "聞かず、上書きしない" in save
     assert "案名のない" in steps["後始末"]
-    assert "保存の項目に従う" in steps["後始末"]
+    assert "`mv -n`" in steps["選択"]
 
 
 def test_create保存で作業フォルダを新規に作る():
@@ -917,9 +928,82 @@ def test_templateが登録名とロゴを検査する():
 
 def test_createがテンプレートを選ばせて署名とロゴを別々に聞く():
     text = create_text()
-    for phrase in ("登録済み", "署名", "ロゴ", "別々", "data-template"):
+    for phrase in ("登録済み", "署名", "ロゴ", "data-template"):
         assert phrase in text, phrase
     assert "/html-report:template" in text
+    select = create_steps()["選択"]
+    for phrase in (
+        "署名",
+        "ロゴ",
+        "チェック",
+        "依頼文に署名が書かれているときは",
+        "記録の `logo` が `false`",
+    ):
+        assert phrase in select, phrase
+
+
+def test_create選択が値を検証し保存先を検査する():
+    select = create_steps()["選択"]
+    for phrase in (
+        "pick",
+        "signature",
+        "logo",
+        "crossDrive",
+        "2000 文字",
+        "`mv -n`",
+        "移動元が消えた",
+        "-2",
+        "__reject",
+        "別のドライブです。保存してよければチェックしてください",
+    ):
+        assert phrase in select, phrase
+
+
+def test_create選択画面を受け入れたあとに閉じる():
+    select = create_steps()["選択"]
+    assert "browser_close" in select
+    assert "受け取りました" not in select
+    assert "閉じず" in select
+    assert "__reject" in select
+
+
+def test_create参照ボタンがフォルダ選択を開く():
+    select = create_steps()["選択"]
+    for phrase in (
+        "window.__request",
+        "__setDir",
+        "FolderBrowserDialog",
+        "-STA",
+        "TopMost",
+        "timeout",
+        "600000",
+        "起動したフォルダ",
+        "ページの値は、コマンドに渡さない",
+        "{request: window.__request}",
+    ):
+        assert phrase in select, phrase
+    command = re.search(r"`(powershell\.exe[^`]*)`", select)
+    assert command, "PowerShell のコマンドがない"
+    assert "<保存先>" not in command.group(1)
+    assert "saveDir" not in command.group(1)
+
+
+def test_create選択の例外がある():
+    select = create_steps()["選択"]
+    for phrase in (
+        "案が 1 つだけ",
+        "`browser_evaluate` がエラー",
+        "AskUserQuestion",
+        "起動したフォルダ",
+        "続行",
+    ):
+        assert phrase in select, phrase
+
+
+def test_create後始末が空の作業フォルダだけrmdirする():
+    cleanup = create_steps()["後始末"]
+    for phrase in ("rmdir", "再帰なし", "案名のない", "1 つずつ"):
+        assert phrase in cleanup, phrase
 
 
 def test_READMEがテンプレートと消える警告を書く():
