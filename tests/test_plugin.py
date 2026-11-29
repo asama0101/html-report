@@ -722,3 +722,9 @@ def test_READMEのPlaywright登録が版を固定する():
     assert re.search(r"@playwright/mcp@\d+\.\d+\.\d+", readme)
     assert "--output-dir" in readme
     assert "@playwright/mcp@latest" not in readme
+
+
+def test_READMEが検証で止まったときに未検査の案を開かせない():
+    readme = read(ROOT / "README.md")
+    assert "ブラウザで直接開いて確かめる" not in readme
+    assert "検査していないので開かない" in readme

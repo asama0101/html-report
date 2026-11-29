@@ -118,7 +118,7 @@ OS・Playwright MCP・`artifact-design` のどれかが使えない。`/html-rep
 `claude mcp list` で、`playwright` の行に `--allow-unrestricted-file-access` があるか確かめる。なければ、導入方法の手順 2 をやり直す。
 
 ### 検証で、ページの読み込みが 30 秒で終わらず止まる
-HTML は保存済み。ブラウザで直接開いて確かめる。
+案の HTML は保存済みだが、検査していないので開かない。`create` が伝えた削除のコマンドでファイルを消し、もう一度 `create` を実行する。
 
 ## ライセンス
 
