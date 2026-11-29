@@ -711,3 +711,7 @@ def test_手動シナリオに記録の確認がある():
     scenarios = read(ROOT / "tests" / "SCENARIOS.md")
     assert "--record" in scenarios
     assert "作り直しを頼む" in scenarios
+
+
+def test_pyprojectがdocsのlint除外を持たない():
+    assert "docs/**" not in read(ROOT / "pyproject.toml")
