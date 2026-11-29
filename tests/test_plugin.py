@@ -35,7 +35,7 @@ def frontmatter(text):
 
 
 def test_スキルが揃っている():
-    assert {p.parent.name for p in SKILLS} == {"create", "doctor"}
+    assert {p.parent.name for p in SKILLS} == {"create", "doctor", "template"}
 
 
 @pytest.mark.parametrize("skill", SKILLS, ids=ids(SKILLS))
@@ -382,7 +382,10 @@ def test_createがArtifactとして公開しない():
     assert "Artifact ツールなどで公開しない" in steps
 
 
-@pytest.mark.parametrize("skill", SKILLS, ids=ids(SKILLS))
+CREATE_AND_DOCTOR = [p for p in SKILLS if p.parent.name != "template"]
+
+
+@pytest.mark.parametrize("skill", CREATE_AND_DOCTOR, ids=ids(CREATE_AND_DOCTOR))
 def test_環境の判定の要点がcreateとdoctorでそろっている(skill):
     text = read(skill)
     for phrase in (
@@ -852,3 +855,27 @@ def test_create署名を依頼文に書かれたときだけ入れさせる():
         assert phrase in gen, phrase
     example = gen.split("```json")[1].split("```")[0]
     assert '"signature"' not in example
+
+
+def test_templateは副作用があるので自動起動しない():
+    fm = frontmatter(read(PLUGIN / "skills" / "template" / "SKILL.md"))
+    assert fm.get("disable-model-invocation") == "true"
+
+
+def test_templateが登録名とロゴを検査する():
+    text = read(PLUGIN / "skills" / "template" / "SKILL.md")
+    for phrase in ("`..`", "予約名", "SVG", "20 KB", "base64", "承認", "削除する"):
+        assert phrase in text, phrase
+
+
+def test_createがテンプレートを選ばせて署名とロゴを別々に聞く():
+    text = create_text()
+    for phrase in ("登録済み", "署名", "ロゴ", "別々", "data-template"):
+        assert phrase in text, phrase
+    assert "/html-report:template" in text
+
+
+def test_READMEがテンプレートと消える警告を書く():
+    readme = read(ROOT / "README.md")
+    assert "/html-report:template" in readme
+    assert "登録したテンプレート" in readme

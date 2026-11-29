@@ -1,7 +1,7 @@
 ---
 name: create
 description: 利用者が希望した内容で、デザインされた 1 ファイル完結の HTML レポートを新しく作る。「HTML のレポートを作って」「レポートを HTML で出して」「この CSV をレポートにして」と頼まれたときに使う。前回の HTML と素材を渡されて「同じ要件で作り直して」と頼まれたときも使う（前回のファイルは変えず、新しいファイルを作る）。既存の HTML ファイルの編集（そのファイルの書き換え）、PDF・PowerPoint の生成には使わない。
-allowed-tools: mcp__playwright__browser_navigate mcp__playwright__browser_resize mcp__playwright__browser_take_screenshot mcp__playwright__browser_network_requests mcp__playwright__browser_evaluate Read(${CLAUDE_PLUGIN_ROOT}/skills/create/*)
+allowed-tools: mcp__playwright__browser_navigate mcp__playwright__browser_resize mcp__playwright__browser_take_screenshot mcp__playwright__browser_network_requests mcp__playwright__browser_evaluate Read(${CLAUDE_PLUGIN_ROOT}/skills/create/*) Read(${CLAUDE_PLUGIN_DATA}/templates/*)
 ---
 
 # create: HTML レポートを作る
@@ -74,6 +74,7 @@ allowed-tools: mcp__playwright__browser_navigate mcp__playwright__browser_resize
 - 手順4〜6: `${CLAUDE_PLUGIN_ROOT}/skills/create/references/generate.md`
 - 手順7・9: `${CLAUDE_PLUGIN_ROOT}/skills/create/references/verify.md`
 - 手順8・10: `${CLAUDE_PLUGIN_ROOT}/skills/create/references/select.md`
+- 手順3: `${CLAUDE_PLUGIN_DATA}/templates/index.json`（登録したテンプレートの一覧。中身は `<名前>/template.json`・`<名前>/logo.txt`）
 - 手順7 の DOM 検査: `${CLAUDE_PLUGIN_ROOT}/skills/create/dom-check.js`。手順1 で Read で読んでおく（事前承認は、起動した turn だけで効くため）。手順7 で、中身を変えずに `browser_evaluate` の `function` に渡す。手順7 で中身が会話に見えないときだけ、読み直す。
 
 手順8 で案を開くときは、`cd "<保存先のフォルダ>"` のあと、`start "" "<ファイル名>"`。
@@ -97,7 +98,7 @@ allowed-tools: mcp__playwright__browser_navigate mcp__playwright__browser_resize
 ### 手順3: 要件の確定
 目的: 目的・読み手・必須の内容・分量を決め、要件のまとめの確認を利用者から受ける。
 
-`materials.md` の手順3 に従う。
+`materials.md` の手順3 に従う。登録済みのテンプレート（`/html-report:template` で登録）があるときだけ、使うかを聞く。
 
 ### 手順4: デザイン方向の決定
 目的: 互いに異なる 2〜3 案のデザイン方向を決める（記録から作るときは 1 案）。
@@ -122,7 +123,7 @@ allowed-tools: mcp__playwright__browser_navigate mcp__playwright__browser_resize
 ### 手順8: 選択
 目的: 検査に通った全案を利用者のブラウザで開き、残す案を選んでもらう。
 
-`select.md`（「使うファイル」のパス）を読み、手順8 に従う。
+`select.md`（「使うファイル」のパス）を読み、手順8 に従う。テンプレートを使うときは、署名とロゴの表示を別々に聞く。
 
 ### 手順9: 要件との照合
 目的: 選ばれた案が、手順3 で確認を受けた要件のまとめを満たすかを確かめ、合わない点を直す。
