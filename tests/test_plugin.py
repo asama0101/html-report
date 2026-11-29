@@ -840,3 +840,15 @@ def test_createがPDFの読み方を書く():
     pdf_line = next(ln for ln in recv.splitlines() if "PDF は Read で読む" in ln)
     assert "読まずに" not in pdf_line
     assert "PDF" in read(ROOT / "README.md").split("## 使い方")[1]
+
+
+def test_create署名を依頼文に書かれたときだけ入れさせる():
+    gen = create_steps()["生成"]
+    for phrase in (
+        "依頼文に作成者名・部署・作成日が書かれているとき",
+        "出典の下",
+        "signature",
+    ):
+        assert phrase in gen, phrase
+    example = gen.split("```json")[1].split("```")[0]
+    assert '"signature"' not in example
