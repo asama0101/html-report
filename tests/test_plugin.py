@@ -997,7 +997,9 @@ def test_create選択が準備を確かめ_消えたページを扱う():
     ):
         assert phrase in select, phrase
     assert "D:" + chr(92) * 2 + "work" in select
-    assert select.index("return r({request: window.__request})") < select.index("return r({gone: true})")
+    assert select.index("return r({request: window.__request})") < select.index(
+        "return r({gone: true})"
+    )
 
 
 def test_create作業フォルダの親を先に作り_fileは実際の名前で照合する():
