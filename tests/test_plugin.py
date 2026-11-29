@@ -762,3 +762,41 @@ def test_create出典に数値の根拠を添える():
     gen = create_steps()["生成"]
     for phrase in ("対象期間", "行数", "集計の定義", "全角括弧", "根拠は入れない"):
         assert phrase in gen, phrase
+
+
+def test_create保存先を依頼文で指定できる():
+    save = create_steps()["保存"]
+    for phrase in (
+        "依頼文に",
+        "保存先のフォルダ",
+        "素材のパスを保存先と推測しない",
+        "質問への回答",
+        "素材のファイルの中",
+        "UNC",
+        "`..`",
+        "ドライブ",
+        "ドライブ相対",
+        "代替データストリーム",
+        "保存前に",
+        "予約名",
+        "`NUL`",
+        "Windows",
+        "Startup",
+    ):
+        assert phrase in save, phrase
+    assert "カレントフォルダのパスを 1 回だけ確かめる" not in save
+
+
+def test_createの質問の場所が保存先の確認を含む():
+    line = next(
+        ln
+        for ln in create_text().splitlines()
+        if ln.startswith("- AskUserQuestion で聞くのは")
+    )
+    assert "2 か所だけ" in line
+    assert "保存先" in line
+    assert "カレントフォルダ直下" not in create_text()
+
+
+def test_READMEが保存先の既定を書く():
+    assert "保存先は、依頼文に書かなければ" in read(ROOT / "README.md")
