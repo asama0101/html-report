@@ -47,7 +47,7 @@ Claude Code の中で実行する。
 
 ### 2. Playwright MCP を入れる
 
-`playwright` がすでに登録されていると、登録コマンドは「already exists」で失敗する。次の順に、シェルで実行する。
+`playwright` がすでに登録されていると、登録コマンドは「already exists」で失敗する。次の順に、Git Bash で実行する。
 
 1. 登録を確かめる。
    ```
@@ -61,11 +61,11 @@ Claude Code の中で実行する。
    ```
 3. 登録する。`--allow-unrestricted-file-access` は、作った HTML を `file://` で開くために必要。Edge だけのときは、末尾に `--browser msedge` を足す。
    ```
-   claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestricted-file-access --output-dir "$(python -c 'import tempfile; print(tempfile.gettempdir())')/playwright-mcp"
+   claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestricted-file-access --output-dir "$TEMP/playwright-mcp"
    ```
 4. Claude Code を再起動する。
 
-動作を確かめた版は 0.0.84。ほかの版でも動くことがあるが、確かめていない。`python` がないときは、`--output-dir` の値を、一時フォルダの絶対パス（例: `C:\Users\<名前>\AppData\Local\Temp\playwright-mcp`）に置き換える。
+動作を確かめた版は 0.0.84。ほかの版でも動くことがあるが、確かめていない。`$TEMP` は、Git Bash で一時フォルダのパスになる。ほかのシェルでは、`--output-dir` の値を、一時フォルダの絶対パス（例: `C:\Users\<名前>\AppData\Local\Temp\playwright-mcp`）に置き換える。
 
 ### 3. 環境を点検する
 
