@@ -339,7 +339,7 @@ def test_createの選択の規則():
     assert "毎回行う" in select
     assert "依頼文にデザインの指定があるときも省かない" in select
     assert (
-        "案のファイルを残して、案ごとの保存先の絶対パスと削除コマンドを伝える"
+        "案のファイルを残して、案ごとの作業フォルダのパスと削除コマンドを伝える"
         in steps["検証"]
     )
 
@@ -348,13 +348,31 @@ def test_create保存の規則():
     text = create_text()
     steps = create_steps()
     save = steps["保存"]
-    assert "YYYY-MM-DD-題名-案名.html" in save
+    assert "<案名>.html" in save
+    assert "YYYY-MM-DD-題名.html" in save
+    assert "作業フォルダ" in save
     assert "取り除く" in save
     assert "重複" in save
     assert "上書き" in save
-    assert text.count("上書きしてよいか") == 1
+    assert "上書きしてよいか" not in text
+    assert "聞かず、上書きしない" in save
     assert "案名のない" in steps["後始末"]
     assert "保存の項目に従う" in steps["後始末"]
+
+
+def test_create保存で作業フォルダを新規に作る():
+    save = create_steps()["保存"]
+    assert "mkdir" in save
+    assert "`-p` なし" in save
+    assert "YYYYMMDD-HHMMSS" in save
+    assert "保存先と同じ文字の検査" in save
+
+
+def test_create検証と照合が作業フォルダと移動後のファイル名を指す():
+    steps = create_steps()
+    assert "作業フォルダ" in steps["検証"]
+    assert "案ごとの保存先の絶対パス" not in steps["検証"]
+    assert "移動後のファイル名" in steps["要件との照合"]
 
 
 def test_createが出典と未確定事項を載せさせる():
@@ -467,7 +485,7 @@ def test_READMEの使い方で選択のあとに後始末と報告が出る():
 def test_createの細部の規則():
     steps = create_steps()
     assert "互いに異なる" in steps["デザイン方向の決定"]
-    assert "案ごとの保存先の絶対パス" in steps["検証"]
+    assert "案ごとの作業フォルダのパス" in steps["検証"]
     assert "本文・数値は変えずに直す" in steps["検証"]
     assert (
         "選ばれた案だけに、手順7 の崩れ・外部リクエスト・DOM 検査の確認を行う"
@@ -603,7 +621,7 @@ def test_createがdom_checkをそのまま渡させる():
     verify = create_steps()["検証"]
     assert "中身を変えずに `browser_evaluate` の `function` に渡す" in verify
     assert "`violations` が空" in verify
-    assert "`file` が手順6 で保存したその案のファイル名と一致" in verify
+    assert "`file` が手順6 で書いたその案のファイル名（案名つき）と一致" in verify
 
 
 def test_createがfile_を開けないときの対処を伝える():
@@ -912,7 +930,7 @@ def test_READMEがテンプレートと消える警告を書く():
 
 def test_create保存先を聞いたときの回答も同じ検査を通す():
     save = create_steps()["保存"]
-    assert "聞いたときの回答は" in save
+    assert "入力された値も" in save
     assert "同じ検査を通す" in save
 
 
