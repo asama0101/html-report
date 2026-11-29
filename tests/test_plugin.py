@@ -728,3 +728,16 @@ def test_READMEが検証で止まったときに未検査の案を開かせな�
     readme = read(ROOT / "README.md")
     assert "ブラウザで直接開いて確かめる" not in readme
     assert "検査していないので開かない" in readme
+
+
+def test_create完了報告が記録も合わせて直すよう案内する():
+    report = create_steps()["完了報告"]
+    assert "記録も合わせて直して" in report
+    assert "記録も合わせて直して" in read(ROOT / "README.md")
+
+
+def test_create完了報告に画面幅がない():
+    report = create_steps()["完了報告"]
+    assert "見た画面幅" not in report
+    assert "直した点" in report
+    assert "画面幅と直した点" not in read(ROOT / "tests" / "SCENARIOS.md")
