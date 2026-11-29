@@ -959,6 +959,12 @@ def test_create選択が値を検証し保存先を検査する():
         assert phrase in select, phrase
 
 
+def test_create選択はチェックを出さなかった要素を直さない():
+    select = create_steps()["選択"]
+    assert "チェックを出さなかった要素" in select
+    assert "`false` を送ってきても直さない（残す）" in select
+
+
 def test_create選択画面を受け入れたあとに閉じる():
     select = create_steps()["選択"]
     assert "browser_close" in select
