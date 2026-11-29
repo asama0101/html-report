@@ -741,3 +741,10 @@ def test_create完了報告に画面幅がない():
     assert "見た画面幅" not in report
     assert "直した点" in report
     assert "画面幅と直した点" not in read(ROOT / "tests" / "SCENARIOS.md")
+
+
+def test_createのdescriptionに作り直しの場面がある():
+    desc = frontmatter(read(CREATE_DIR / "SKILL.md"))["description"]
+    for phrase in ("作り直して", "既存の HTML ファイルの編集", "新しいファイルを作る"):
+        assert phrase in desc, phrase
+    assert len(desc) <= 1536
