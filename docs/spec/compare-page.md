@@ -90,11 +90,11 @@
 ```
 
 - `redo` が文字列のとき、`pick` は `null`。文字列は、利用者が書いた作り直しの依頼（今の「その他」の自由記述と同じ扱い）。
-- 待ちの関数（`browser_evaluate` に渡す。1 回の待ちは約 100 秒。決定か「参照」の依頼があれば、すぐ返す。どちらもなければ null を返す）:
+- 待ちの関数（`browser_evaluate` に渡す。1 回の待ちは約 100 秒。決定か「参照」の依頼があれば、すぐ返す。どちらもなければ null を返す。比較ページでなくなっている（`typeof window.__setDir !== 'function'`）ときは `{gone: true}` を返し、エラーのときと同じ扱いにする）:
 
-  `() => new Promise(r => { const t = Date.now(); (function p() { if (window.__handoff !== undefined) return r({handoff: window.__handoff}); if (window.__request) return r({request: window.__request}); if (Date.now() - t > 100000) return r(null); setTimeout(p, 500); })(); })`
+  `() => new Promise(r => { const t = Date.now(); (function p() { if (window.__handoff !== undefined) return r({handoff: window.__handoff}); if (window.__request) return r({request: window.__request}); if (typeof window.__setDir !== 'function') return r({gone: true}); if (Date.now() - t > 100000) return r(null); setTimeout(p, 500); })(); })`
 
-  null のときは、次の待ちに進む。合計約 30 分（18 回）で、続行の方法を利用者に聞く。`request` で返った待ちは、回数に数えない。回数は、比較ページを書き直して開き直すたびに数え直す。
+  null のときは、次の待ちに進む。合計約 30 分（18 回）で、続行の方法を利用者に聞く（選択肢: 待ち続ける＝回数を数え直す／チャットで選ぶ＝エラーの扱い／やめる＝選ばずに終わる）。`request` で返った待ちは、回数に数えない。回数は、比較ページを書き直して開き直すたびに数え直す。
 - 読んだ値は、利用者の入力として扱い、次を確かめる。合わなければ、受け取らずに拒否する（下）。
   - `pick` は案の一覧にある名前、または `null`。`redo` は文字列（2000 文字まで）、または `null`。`pick` と `redo` は、どちらか一方だけが `null`。
   - `signature`・`logo`・`crossDrive` は真偽値。HTML に入れていない要素に `true` を受けない。

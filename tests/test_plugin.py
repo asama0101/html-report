@@ -146,6 +146,7 @@ def test_createが比較ページを開いて待つ():
         "() => new Promise(r => { const t = Date.now(); (function p() {"
         " if (window.__handoff !== undefined) return r({handoff: window.__handoff});"
         " if (window.__request) return r({request: window.__request});"
+        " if (typeof window.__setDir !== 'function') return r({gone: true});"
         " if (Date.now() - t > 100000) return r(null); setTimeout(p, 500); })(); })",
         "100 秒",
         "18 回",
@@ -383,7 +384,7 @@ def test_create検証と照合が作業フォルダと移動後のファイル�
     steps = create_steps()
     assert "作業フォルダ" in steps["検証"]
     assert "案ごとの保存先の絶対パス" not in steps["検証"]
-    assert "移動後のファイル名" in steps["要件との照合"]
+    assert "移動後の実際の名前" in steps["要件との照合"]
 
 
 def test_createが出典と未確定事項を載せさせる():
@@ -978,6 +979,33 @@ def test_create選択はチェックを出さなかった要素を直さない()
     select = create_steps()["選択"]
     assert "チェックを出さなかった要素" in select
     assert "`false` を送ってきても直さない（残す）" in select
+
+
+def test_create選択が準備を確かめ_消えたページを扱う():
+    select = create_steps()["選択"]
+    for phrase in (
+        "準備の確認",
+        "document.getElementById('tabs').children.length",
+        "JSON として直列化する",
+        "{gone: true}",
+        "待ち続ける",
+        "チャットで選ぶ",
+        "やめる",
+        "`browser_close` で閉じる",
+        "同じものを使う",
+        "JSON の文字列として渡す",
+    ):
+        assert phrase in select, phrase
+    assert "D:" + chr(92) * 2 + "work" in select
+    assert select.index("return r({request: window.__request})") < select.index("return r({gone: true})")
+
+
+def test_create作業フォルダの親を先に作り_fileは実際の名前で照合する():
+    steps = create_steps()
+    assert "親の `work` のフォルダがなければ" in steps["保存"]
+    assert "同じ作業フォルダを使う" in steps["保存"]
+    assert "その時点の実際のファイル名と照合する" in steps["要件との照合"]
+    assert "<案名>.html" in steps["要件との照合"]
 
 
 def test_create選択画面を受け入れたあとに閉じる():
