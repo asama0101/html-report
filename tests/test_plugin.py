@@ -989,3 +989,22 @@ def test_dom_checkはCSPが決めた文字列でなければ不正にする(meta
 def test_createはbrowser_navigateを事前承認しない():
     tools = frontmatter(read(CREATE))["allowed-tools"].split()
     assert "mcp__playwright__browser_navigate" not in tools
+
+
+def test_READMEのoutput_dirはPythonに頼らない():
+    readme = read(ROOT / "README.md")
+    assert "$(python" not in readme
+    assert '--output-dir "$TEMP/playwright-mcp"' in readme
+
+
+def test_doctorはPythonが起動できないことを未導入と区別する():
+    step = read(PLUGIN / "skills" / "doctor" / "SKILL.md").split("### 手順6")[1]
+    step = step.split("### 手順7")[0]
+    for phrase in ("Permission denied", "WindowsApps", "`python3`", "`py`"):
+        assert phrase in step, phrase
+
+
+def test_createはPythonが起動できないとき別の名前を試す():
+    recv = create_steps()["依頼の受け取り"]
+    for phrase in ("Permission denied", "WindowsApps", "`python3`", "`py`"):
+        assert phrase in recv, phrase
