@@ -70,7 +70,7 @@ Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
 ### 手順6: Python ライブラリの確認
 目的: XLSX・PPTX を読むための Python ライブラリがあるかを確かめる（なくても動く）。
 
-`python -I -c "import openpyxl"` と `python -I -c "import pptx"` を Bash で実行する。使えれば `[OK]`、起動できてライブラリがなければ `[任意]`（XLSX・PPTX を読むときだけ要る）。`python` が `Permission denied` などで起動できないときは、WindowsApps のスタブのことがあるので、`python3`・`py` の順に同じコマンドを試す。どれも起動できなければ、ライブラリの 2 行の代わりに `[任意] Python: 起動できません（未導入か、WindowsApps のスタブ）` の 1 行を出し、次の行に `  → 設定の「アプリ実行エイリアス」で python.exe を切るか、本物の Python を PATH の先頭に置く` を書く。承認の確認が出る。承認されないときは `[任意]`（確認できなかった）にする。
+先に Python を選ぶ。Bash で `which -a python python3 py` を実行して、PATH にある候補を並べ、パスに `WindowsApps` を含むもの（起動できないスタブ）を除く。残りを先頭から順に試し、最初に起動できたものを使う。選んだ Python で `-I -c "import openpyxl"` と `-I -c "import pptx"` を実行する。使えれば `[OK]`、起動できてライブラリがなければ `[任意]`（XLSX・PPTX を読むときだけ要る）。候補が 1 つも残らない、またはどれも起動できなければ、ライブラリの 2 行の代わりに `[任意] Python: 起動できません（未導入か、WindowsApps のスタブ）` の 1 行を出し、次の行に `  → 設定の「アプリ実行エイリアス」で python.exe を切るか、本物の Python を PATH の先頭に置く` を書く。承認の確認が出る。承認されないときは `[任意]`（確認できなかった）にする。
 
 ### 手順7: プラグインのバージョンの確認
 目的: html-report 本体の現在のバージョンと、GitHub 上の最新を比べる。

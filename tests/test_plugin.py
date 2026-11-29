@@ -997,14 +997,14 @@ def test_READMEのoutput_dirはPythonに頼らない():
     assert '--output-dir "$TEMP/playwright-mcp"' in readme
 
 
-def test_doctorはPythonが起動できないことを未導入と区別する():
+def test_doctorはPythonの候補からWindowsAppsのスタブを除く():
     step = read(PLUGIN / "skills" / "doctor" / "SKILL.md").split("### 手順6")[1]
     step = step.split("### 手順7")[0]
-    for phrase in ("Permission denied", "WindowsApps", "`python3`", "`py`"):
+    for phrase in ("`which -a python python3 py`", "WindowsApps", "除く"):
         assert phrase in step, phrase
 
 
-def test_createはPythonが起動できないとき別の名前を試す():
+def test_createはPythonの候補からWindowsAppsのスタブを除く():
     recv = create_steps()["依頼の受け取り"]
-    for phrase in ("Permission denied", "WindowsApps", "`python3`", "`py`"):
+    for phrase in ("`which -a python python3 py`", "WindowsApps", "除く"):
         assert phrase in recv, phrase
