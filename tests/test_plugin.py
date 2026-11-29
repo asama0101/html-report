@@ -1131,3 +1131,21 @@ def test_createはPythonの候補からWindowsAppsのスタブを除く():
     recv = create_steps()["依頼の受け取り"]
     for phrase in ("`which -a python python3 py`", "WindowsApps", "除く"):
         assert phrase in recv, phrase
+
+
+def test_READMEが比較ページと保存先の入力欄を書く():
+    readme = read(ROOT / "README.md")
+    for phrase in ("比較ページ", "保存先の入力欄", "Playwright のブラウザ"):
+        assert phrase in readme, phrase
+
+
+def test_READMEが選ばれなかった案を残さないと書く():
+    readme = read(ROOT / "README.md")
+    assert "選ばれなかった案" in readme
+    assert "残らない" in readme
+
+
+def test_手動シナリオに比較ページがある():
+    text = read(ROOT / "tests" / "SCENARIOS.md")
+    for phrase in ("比較ページ", r"`C:\Windows`", "別のドライブ", "`-2`", "作り直す"):
+        assert phrase in text, phrase

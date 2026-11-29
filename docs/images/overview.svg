@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
   <title id="t">html-report:create の全体の流れ</title>
-  <desc id="d">依頼文と素材ファイルを html-report:create に渡すと、質問、案ごとの生成と保存、全案の検証、案の選択の順に進む。デザインの異なる完成版が 2〜3 案できて、選んだ案の HTML レポートだけが残る。</desc>
+  <desc id="d">依頼文と素材ファイルを html-report:create に渡すと、質問、案ごとの生成、全案の検証、比較ページでの案の選択の順に進む。デザインの異なる完成版が 2〜3 案できて、選んだ案の HTML レポートだけが保存先に残る。</desc>
   <style>
     text { font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif; fill: #1b2430; }
     .m { fill: #4a5565; }
@@ -36,14 +36,14 @@
   <rect class="box" x="224" y="150" width="166" height="92" rx="6"/>
   <text x="307" y="176" text-anchor="middle" font-size="15" font-weight="700">2 生成・保存</text>
   <text x="307" y="201" text-anchor="middle" font-size="13">2〜3 案の HTML を</text>
-  <text x="307" y="221" text-anchor="middle" font-size="13">作って保存する</text>
+  <text x="307" y="221" text-anchor="middle" font-size="13">作業フォルダに作る</text>
   <rect class="box" x="414" y="150" width="166" height="92" rx="6"/>
   <text x="497" y="176" text-anchor="middle" font-size="15" font-weight="700">3 全案を検証</text>
   <text x="497" y="201" text-anchor="middle" font-size="13">ブラウザで開いて</text>
   <text x="497" y="221" text-anchor="middle" font-size="13">崩れなどを確かめる</text>
   <rect class="box" x="604" y="150" width="166" height="92" rx="6"/>
   <text x="687" y="176" text-anchor="middle" font-size="15" font-weight="700">4 選択</text>
-  <text x="687" y="201" text-anchor="middle" font-size="13">完成版から</text>
+  <text x="687" y="201" text-anchor="middle" font-size="13">比較ページで</text>
   <text x="687" y="221" text-anchor="middle" font-size="13">1 つ選ぶ</text>
 
   <path class="ln" d="M200 196 H216 M390 196 H406 M580 196 H596"/>
@@ -53,19 +53,19 @@
 
   <path class="ln" d="M307 258 V296"/>
   <polygon class="ah" points="301,292 307,304 313,292"/>
-  <text x="319" y="284" font-size="13" class="m">保存</text>
+  <text x="319" y="284" font-size="13" class="m">作る</text>
 
   <rect class="out" x="130" y="306" width="330" height="58" rx="6"/>
-  <text x="295" y="330" text-anchor="middle" font-size="15" font-weight="700">YYYY-MM-DD-題名-案名.html</text>
+  <text x="295" y="330" text-anchor="middle" font-size="15" font-weight="700">作業フォルダの案</text>
   <text x="295" y="352" text-anchor="middle" font-size="13">案ごとの完成版（2〜3 個）</text>
 
   <path class="dash" d="M460 335 H536"/>
   <polygon class="ag" points="534,329 546,335 534,341"/>
-  <text x="498" y="324" text-anchor="middle" font-size="12" class="m">案を選ぶ</text>
+  <text x="498" y="324" text-anchor="middle" font-size="12" class="m">選んで保存</text>
 
   <rect class="out" x="556" y="306" width="224" height="58" rx="6"/>
   <text x="668" y="330" text-anchor="middle" font-size="15" font-weight="700">YYYY-MM-DD-題名.html</text>
   <text x="668" y="352" text-anchor="middle" font-size="13">選んだ案だけが残る</text>
 
-  <text x="400" y="388" text-anchor="middle" font-size="12" class="m">保存先は、依頼文に書かなければ、実行したフォルダの直下。選ばれなかった案は削除される</text>
+  <text x="400" y="388" text-anchor="middle" font-size="12" class="m">保存先は、比較ページの入力欄で選ぶ（初期値は依頼文、なければ実行したフォルダ）。選ばれなかった案は保存先に残らない</text>
 </svg>

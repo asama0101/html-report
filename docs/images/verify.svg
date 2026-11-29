@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 478" role="img" aria-labelledby="t d">
   <title id="t">全案の検証と、選んだ案の照合</title>
-  <desc id="d">保存した HTML を、幅 1280px、高さ 720px のブラウザで開く。全案には、崩れがないこと、外部へのリクエストがないこと、危険な属性や要素と CSP の違いがないことを確かめる（検証）。選んだ案には、必須の内容、章の順序、読み手、目的、結論の位置、分量、出典と未確定事項、記録の 8 点を要件のまとめと照合する。合わない点は直して確かめ直す。直す回数は、崩れ、安全の検査、照合のそれぞれ最大 3 回。</desc>
+  <desc id="d">作業フォルダの HTML を、幅 1280px、高さ 720px のブラウザで開く。全案には、崩れがないこと、外部へのリクエストがないこと、危険な属性や要素と CSP の違いがないことを確かめる（検証）。選んだ案には、必須の内容、章の順序、読み手、目的、結論の位置、分量、出典と未確定事項、記録の 8 点を要件のまとめと照合する。合わない点は直して確かめ直す。直す回数は、崩れ、安全の検査、照合のそれぞれ最大 3 回。</desc>
   <style>
     text { font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif; fill: #1b2430; }
     .m { fill: #4a5565; }
@@ -19,7 +19,7 @@
   <rect x="220" y="80" width="66" height="46" rx="2" fill="#d9dee6"/>
   <rect x="44" y="138" width="242" height="7" rx="2" fill="#d9dee6"/>
   <rect x="44" y="154" width="170" height="7" rx="2" fill="#d9dee6"/>
-  <text x="165" y="220" text-anchor="middle" font-size="14" font-weight="700">保存した全案の HTML を、幅 1280px・</text>
+  <text x="165" y="220" text-anchor="middle" font-size="14" font-weight="700">作業フォルダの全案を、幅 1280px・</text>
   <text x="165" y="240" text-anchor="middle" font-size="14" font-weight="700">高さ 720px のブラウザで開く</text>
 
   <path class="ln" d="M304 109 H334"/>
