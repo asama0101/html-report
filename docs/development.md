@@ -21,3 +21,7 @@
 - `plugins/html-report/.claude-plugin/plugin.json` の `version`
 - `pyproject.toml` の `version`
 - `plugins/html-report/skills/doctor/SKILL.md` の表示例（`[情報] プラグインのバージョン: v…`）
+
+## Playwright MCP の版を上げる
+
+候補の版で、検証（`file://` で開く）と `/html-report:doctor` の動作を確かめてから、3 本のプラグイン（grill-spec・html-report・pptx-maker）の README の登録コマンドを、同じ版にそろえて直す。上の「版を上げる」は、このプラグイン自体の版の手順で、別のもの。

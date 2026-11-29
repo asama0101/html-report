@@ -46,7 +46,7 @@ Claude Code の中で実行する。
 
 ### 2. Playwright MCP を入れる
 
-注意: `playwright` がすでに登録されていると、「already exists」で失敗する。先に `claude mcp list` で、`playwright` の行に `--allow-unrestricted-file-access` があるか確かめる。あれば、この手順は要らない。フラグなしで登録済みなら、先に次のコマンドで登録を外してから、下のコマンドを実行する。
+注意: `playwright` がすでに登録されていると、「already exists」で失敗する。先に `claude mcp list` で、`playwright` の行に `--allow-unrestricted-file-access` があるか確かめる。あれば、この手順は要らない。`@latest` で登録済みの場合も、版を固定したいときは、次の手順で登録を外してから登録し直す。フラグなしで登録済みなら、先に次のコマンドで登録を外してから、下のコマンドを実行する。
 
 > **警告:** `playwright` の登録が消える。下の `claude mcp add` で登録し直せば戻る。ほかの引数を付けていたときは、先に `claude mcp list` の行を控える。
 
@@ -57,8 +57,10 @@ claude mcp remove -s user playwright
 シェルで実行し、Claude Code を再起動する。`--allow-unrestricted-file-access` は、作った HTML を `file://` で開くために必要。Edge だけのときは、末尾に `--browser msedge` を足す。
 
 ```
-claude mcp add -s user playwright -- npx @playwright/mcp@latest --allow-unrestricted-file-access
+claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestricted-file-access --output-dir "$(python -c 'import tempfile; print(tempfile.gettempdir())')/playwright-mcp"
 ```
+
+動作を確かめた版は 0.0.84。ほかの版でも動くことがあるが、確かめていない。`python` がないときは、`--output-dir` の値を、一時フォルダの絶対パス（例: `C:\Users\<名前>\AppData\Local\Temp\playwright-mcp`）に置き換える。
 
 ### 3. 環境を点検する
 

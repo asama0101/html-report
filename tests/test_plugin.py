@@ -715,3 +715,10 @@ def test_手動シナリオに記録の確認がある():
 
 def test_pyprojectがdocsのlint除外を持たない():
     assert "docs/**" not in read(ROOT / "pyproject.toml")
+
+
+def test_READMEのPlaywright登録が版を固定する():
+    readme = read(ROOT / "README.md")
+    assert re.search(r"@playwright/mcp@\d+\.\d+\.\d+", readme)
+    assert "--output-dir" in readme
+    assert "@playwright/mcp@latest" not in readme
