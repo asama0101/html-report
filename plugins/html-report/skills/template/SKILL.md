@@ -2,7 +2,7 @@
 name: template
 description: レポートに入れる署名（作成者名・部署）とロゴを、テンプレートとして登録・一覧・削除する。「テンプレートを登録して」「署名とロゴを登録して」「登録したテンプレートを見せて・消して」と頼まれたときに使う。登録したものは、/html-report:create が選んで使う。レポートを作るときには使わない（create）。
 disable-model-invocation: true
-allowed-tools: Read(${CLAUDE_PLUGIN_DATA}/templates/*)
+allowed-tools: Read(${CLAUDE_PLUGIN_DATA}/templates/**)
 ---
 
 # template: 署名とロゴのテンプレートを管理する
@@ -56,14 +56,16 @@ allowed-tools: Read(${CLAUDE_PLUGIN_DATA}/templates/*)
    - 英数字・日本語（ひらがな・カタカナ・漢字）・`-` 以外の文字を含む。40 文字を超える。
    - `/`・`\`・`..` を含む。
    - 予約名（`CON`・`PRN`・`AUX`・`NUL`・`COM1`〜`COM9`・`LPT1`〜`LPT9`。大文字小文字を区別しない）。
-3. 同じ名前が一覧にあるときは、AskUserQuestion で、上書きしてよいかを聞く。「いいえ」なら終わる。
+3. 同じ名前が一覧にあるときは（大文字小文字を区別しない。Windows では同じフォルダになる）、AskUserQuestion で、上書きしてよいかを聞く。「いいえ」なら終わる。
 4. ロゴがあるときは、次を確かめる。
    - 拡張子は `.png`・`.jpg`・`.jpeg`・`.webp` だけ。SVG は、スクリプトや外部参照を含みうるので受けない。
+   - パスは、依頼文に書かれたものだけ。`X:\` または `X:/` で始まる絶対パスだけ許す。UNC（`\\` や `//` で始まる）・`..`・ドライブ文字の直後以外の `:` を含むものは、使わない。
    - パスに `"`・`$`・バッククォート・`%`・`!`・`^`・改行・制御文字を含まない。
    - Bash の `wc -c < "<ロゴのパス>"` で、大きさを数える（読むだけ）。20 KB（20480 バイト）を超えるときは、登録を止め、小さくするよう伝える。
 5. 利用者の承認を得て、保存する。
    - Bash: `mkdir -p "${CLAUDE_PLUGIN_DATA}/templates/<名前>"`（保存先のフォルダを作る）。
    - ロゴがあるときは、Bash で、ロゴファイルを作る（画像を base64 にして保存する）: `printf 'data:image/<png・jpeg・webp>;base64,' > "${CLAUDE_PLUGIN_DATA}/templates/<名前>/logo.txt"` のあと、`base64 -w0 "<ロゴのパス>" >> "${CLAUDE_PLUGIN_DATA}/templates/<名前>/logo.txt"`。
+   - 上書きで、前のロゴがあり、今回はロゴがないときは、Bash の `rm "${CLAUDE_PLUGIN_DATA}/templates/<名前>/logo.txt"` で、前のロゴファイルを消す。
    - Write: 設定ファイル `template.json` を書く。
    - Write: 一覧ファイル `index.json` に、名前を足す（既にあれば、そのまま）。読めないときは、新しく作る。
 6. 保存した名前と、署名・ロゴの有無を伝える。
@@ -71,7 +73,7 @@ allowed-tools: Read(${CLAUDE_PLUGIN_DATA}/templates/*)
 ### 手順4: 削除
 目的: 登録したテンプレートを消す。
 
-1. 名前が一覧にあるかを確かめる。ないときは、その旨を伝えて終わる。
+1. 名前が、手順3 の 2 の名前の検査を通り、かつ一覧にあるかを確かめる（一覧の中身は信頼しない）。ないときは、その旨を伝えて終わる。
 2. AskUserQuestion で、名前を見せ、「削除する（元に戻せない）」ことを伝えて承認を得る。
 3. Bash で、ファイルを 1 つずつ指定して消す: `rm "${CLAUDE_PLUGIN_DATA}/templates/<名前>/template.json"`、ロゴがあれば `rm "${CLAUDE_PLUGIN_DATA}/templates/<名前>/logo.txt"`、最後に `rmdir "${CLAUDE_PLUGIN_DATA}/templates/<名前>"`。ワイルドカードと再帰削除はしない。
 4. Write で、一覧ファイル `index.json` から名前を外す。

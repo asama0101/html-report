@@ -1,7 +1,7 @@
 ---
 name: create
 description: 利用者が希望した内容で、デザインされた 1 ファイル完結の HTML レポートを新しく作る。「HTML のレポートを作って」「レポートを HTML で出して」「この CSV をレポートにして」と頼まれたときに使う。前回の HTML と素材を渡されて「同じ要件で作り直して」と頼まれたときも使う（前回のファイルは変えず、新しいファイルを作る）。既存の HTML ファイルの編集（そのファイルの書き換え）、PDF・PowerPoint の生成には使わない。
-allowed-tools: mcp__playwright__browser_navigate mcp__playwright__browser_resize mcp__playwright__browser_take_screenshot mcp__playwright__browser_network_requests mcp__playwright__browser_evaluate Read(${CLAUDE_PLUGIN_ROOT}/skills/create/*) Read(${CLAUDE_PLUGIN_DATA}/templates/*)
+allowed-tools: mcp__playwright__browser_navigate mcp__playwright__browser_resize mcp__playwright__browser_take_screenshot mcp__playwright__browser_network_requests mcp__playwright__browser_evaluate Read(${CLAUDE_PLUGIN_ROOT}/skills/create/*) Read(${CLAUDE_PLUGIN_DATA}/templates/**)
 ---
 
 # create: HTML レポートを作る

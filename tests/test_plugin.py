@@ -864,7 +864,16 @@ def test_templateは副作用があるので自動起動しない():
 
 def test_templateが登録名とロゴを検査する():
     text = read(PLUGIN / "skills" / "template" / "SKILL.md")
-    for phrase in ("`..`", "予約名", "SVG", "20 KB", "base64", "承認", "削除する"):
+    for phrase in (
+        "`..`",
+        "予約名",
+        "SVG",
+        "20 KB",
+        "base64",
+        "承認",
+        "削除する",
+        "大文字小文字",
+    ):
         assert phrase in text, phrase
 
 

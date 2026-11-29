@@ -22,6 +22,7 @@ Playwright MCP で、保存した全案の HTML を `file://` で開く。URL �
 
 #### 開いたあとの確認
 - 見た目: 画面を幅 1280px・高さ 720px にして、ページ全体のスクリーンショットを撮り、崩れ（はみ出し・重なり・文字化け）がないか確かめる。HTML の先頭が `<!DOCTYPE html>` で、`<meta charset>` と CSP の meta があることも見る。グラフは、点・棒が軸の目盛りと合っていること、注記や値のラベルが線・点と重なっていないことも見る。
+- ロゴ: ロゴを入れた案は、`browser_evaluate` で `document.querySelector('img[data-template="logo"]').naturalWidth` が 0 より大きいこと（画像が壊れていないこと）。0 なら、ロゴの文字列を書き直す（崩れの修正の回数に含める）。
 - 崩れがあれば直して、もう一度確かめる。崩れを直すときは、本文・数値は変えずに直す。3 回で崩れが残った案は、手順8 の選択肢の説明に「崩れが残っている」と添える。
 - 外部リクエスト: `browser_network_requests` で、`file://` 以外へのリクエストがないことを確かめる。あれば、外部読み込みを取り除いて、もう一度確かめる（安全の検査の修正回数に含める）。3 回で直らない案は、DOM 検査の不正と同じ扱い（選択肢に出さず、削除する）にする。
 
@@ -56,7 +57,7 @@ Playwright MCP で、保存した全案の HTML を `file://` で開く。URL �
 - 結論: 最初の画面（上から 720px まで）にある。
 - 分量: 画面の数のときは、`browser_evaluate` で取ったページ全体の高さ（`document.documentElement.scrollHeight`）÷ 720 が、指定の数 ± 1 に収まる。章の数のときは、章の数が合う。必須の内容と分量が両立しないときは、必須の内容を優先し、分量の超過を完了報告に書く。
 - 出典と未確定事項: 素材のファイルがあるときは、出典が最後にあること（末尾の署名の行を除く）。未確定事項があるときは、印とまとめがあること。ないときは、その節と印がないこと。
-- 記録: `browser_evaluate` で `#html-report-record` の中身を `JSON.parse` し、読めることを確かめる。要素が 1 つだけあること。`version` が 1、`created` が空でないこと。`requirements` は、`purpose`・`reader`・`volume`・`conclusion` が空でない文字列で、`must` が空でない配列。`design` は、`name`・`tone`・`fonts`・`layout` が空でない文字列で、`chapters`・`colors` が空でない配列（`colors` は `#` + 16 進 3 桁か 6 桁）。`sources` が、フォルダを含まない文字列の配列。`signature` があるときは、文字列の値のオブジェクト。読めない、または欠けているときは、記録を直す（この直しは、照合の修正の回数に含める）。
+- 記録: `browser_evaluate` で `#html-report-record` の中身を `JSON.parse` し、読めることを確かめる。要素が 1 つだけあること。`version` が 1、`created` が空でないこと。`requirements` は、`purpose`・`reader`・`volume`・`conclusion` が空でない文字列で、`must` が空でない配列。`design` は、`name`・`tone`・`fonts`・`layout` が空でない文字列で、`chapters`・`colors` が空でない配列（`colors` は `#` + 16 進 3 桁か 6 桁）。`sources` が、フォルダを含まない文字列の配列。`signature` があるときは、文字列の値のオブジェクト。`template` があるときは文字列、`logo` があるときは真偽値。HTML と記録が合うこと: `signature` があれば `[data-template="signature"]` が 1 つあり、なければない。`logo` が `true` なら、`img[data-template="logo"]` があり `hidden` がない。`false` なら、`hidden` がある。読めない、または欠けているときは、記録を直す（この直しは、照合の修正の回数に含める）。
 
 #### 合わない点を直すとき
 - 結論・必須の内容・章の題・並びを直したときは、記録も同じ内容に直す。
