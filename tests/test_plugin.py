@@ -1019,7 +1019,14 @@ def test_READMEとdocsのmdに制御文字がない():
 
 def test_create作業フォルダの親を先に作り_fileは実際の名前で照合する():
     steps = create_steps()
-    assert "親の `work` のフォルダがなければ" in steps["保存"]
+    assert (
+        "親（`work` と、その上のプラグインのデータフォルダ）がなければ" in steps["保存"]
+    )
+    assert (
+        "先に `mkdir -p` で作る（初回は、データフォルダもないことがある）"
+        in steps["保存"]
+    )
+    assert "日時のフォルダを `mkdir`（`-p` なし）で作る" in steps["保存"]
     assert "同じ作業フォルダを使う" in steps["保存"]
     assert "その時点の実際のファイル名と照合する" in steps["要件との照合"]
     assert "<案名>.html" in steps["要件との照合"]
