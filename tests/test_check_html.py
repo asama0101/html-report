@@ -282,6 +282,7 @@ def test_broken_json_is_reported():
         (("design", "colors"), ["red"], "記録: design.colors に色コードでない値: red"),
         (("sources",), ["C:\\data\\sales.csv"], "記録: sources にフォルダを含む値"),
         (("version",), 2, "記録: version が 1 でない"),
+        (("version",), True, "記録: version が 1 でない"),
     ],
 )
 def test_bad_record_field_is_reported(path, value, expected):

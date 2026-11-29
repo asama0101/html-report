@@ -152,9 +152,20 @@ def test_createが開く前にJSの危険な書き方を確かめさせる():
         "document.write",
         "eval(",
         "new Function",
+        "location.assign(",
+        "location.replace(",
+        "fetch(",
+        "XMLHttpRequest",
+        "sendBeacon(",
+        "new WebSocket",
+        "new EventSource",
+        "new Image(",
+        "new Worker(",
+        "import(",
     )
     for word in words:
         assert f"`{word}`" in verify, word
+    assert "`location` への代入" in verify
 
 
 def test_createがfilenameを渡させない():
@@ -796,8 +807,17 @@ def test_createの質問の場所が保存先の確認を含む():
         for ln in create_text().splitlines()
         if ln.startswith("- AskUserQuestion で聞くのは")
     )
-    assert "2 か所だけ" in line
-    assert "保存先" in line
+    assert "2 か所だけ" not in line
+    for phrase in (
+        "手順3",
+        "テンプレート",
+        "記録",
+        "保存先",
+        "上書き",
+        "ドライブ",
+        "手順8",
+    ):
+        assert phrase in line, phrase
     assert "カレントフォルダ直下" not in create_text()
 
 
@@ -908,3 +928,64 @@ def test_createが署名の要素に印を付け_ロゴを確かめる():
     assert "テンプレートの有無にかかわらず" in steps["生成"]
     assert "naturalWidth" in steps["検証"]
     assert "display: none !important" in steps["生成"]
+
+
+CSP = (
+    "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; "
+    "script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+)
+
+
+def run_dom_check(metas):
+    """metas の meta 要素だけがあるページに、dom-check.js を node で当てる。"""
+    script = (
+        "const fs = require('fs');\n"
+        "const metas = JSON.parse(process.argv[1]);\n"
+        "const els = metas.map((m) => ({\n"
+        "  localName: 'meta',\n"
+        "  attributes: Object.entries(m).map(([name, value]) => ({ name, value })),\n"
+        "  getAttribute: (k) => (k in m ? m[k] : null),\n"
+        "}));\n"
+        "global.document = { querySelectorAll: () => els };\n"
+        "global.location = { href: 'file:///x/a.html', protocol: 'file:',"
+        " pathname: '/x/a.html' };\n"
+        f"const fn = eval({json.dumps(read(DOM_CHECK))});\n"
+        "console.log(JSON.stringify(fn()));\n"
+    )
+    r = subprocess.run(  # noqa: S603
+        [shutil.which("node"), "-e", script, json.dumps(metas)],
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)["violations"]
+
+
+def csp_meta(content):
+    return {"http-equiv": "Content-Security-Policy", "content": content}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node がない")
+def test_dom_checkはSKILLのCSPと同じ文字列を通す():
+    assert f'content="{CSP}"' in read(CREATE)
+    assert run_dom_check([csp_meta(CSP)]) == []
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node がない")
+@pytest.mark.parametrize(
+    "metas",
+    [
+        [],
+        [csp_meta("default-src *")],
+        [csp_meta(CSP), csp_meta(CSP)],
+    ],
+    ids=["なし", "弱い", "2つ"],
+)
+def test_dom_checkはCSPが決めた文字列でなければ不正にする(metas):
+    assert any("Content-Security-Policy" in v for v in run_dom_check(metas))
+
+
+def test_createはbrowser_navigateを事前承認しない():
+    tools = frontmatter(read(CREATE))["allowed-tools"].split()
+    assert "mcp__playwright__browser_navigate" not in tools

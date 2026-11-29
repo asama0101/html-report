@@ -47,19 +47,23 @@ Claude Code の中で実行する。
 
 ### 2. Playwright MCP を入れる
 
-注意: `playwright` がすでに登録されていると、「already exists」で失敗する。先に `claude mcp list` で、`playwright` の行に `--allow-unrestricted-file-access` があるか確かめる。あれば、この手順は要らない。`@latest` で登録済みの場合も、版を固定したいときは、次の手順で登録を外してから登録し直す。フラグなしで登録済みなら、先に次のコマンドで登録を外してから、下のコマンドを実行する。
+`playwright` がすでに登録されていると、登録コマンドは「already exists」で失敗する。次の順に、シェルで実行する。
 
-> **警告:** `playwright` の登録が消える。下の `claude mcp add` で登録し直せば戻る。ほかの引数を付けていたときは、先に `claude mcp list` の行を控える。
-
-```
-claude mcp remove -s user playwright
-```
-
-シェルで実行し、Claude Code を再起動する。`--allow-unrestricted-file-access` は、作った HTML を `file://` で開くために必要。Edge だけのときは、末尾に `--browser msedge` を足す。
-
-```
-claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestricted-file-access --output-dir "$(python -c 'import tempfile; print(tempfile.gettempdir())')/playwright-mcp"
-```
+1. 登録を確かめる。
+   ```
+   claude mcp list
+   ```
+   `playwright` の行に `--allow-unrestricted-file-access` があれば、この手順は要らない。行がなければ 3 へ。フラグがない、または `@latest` で登録済みで版を固定したいときは、2 へ。
+2. 登録を外す。
+   > **警告:** `playwright` の登録が消える。3 で登録し直せば戻る。ほかの引数を付けていたときは、先に `claude mcp list` の行を控える。
+   ```
+   claude mcp remove -s user playwright
+   ```
+3. 登録する。`--allow-unrestricted-file-access` は、作った HTML を `file://` で開くために必要。Edge だけのときは、末尾に `--browser msedge` を足す。
+   ```
+   claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestricted-file-access --output-dir "$(python -c 'import tempfile; print(tempfile.gettempdir())')/playwright-mcp"
+   ```
+4. Claude Code を再起動する。
 
 動作を確かめた版は 0.0.84。ほかの版でも動くことがあるが、確かめていない。`python` がないときは、`--output-dir` の値を、一時フォルダの絶対パス（例: `C:\Users\<名前>\AppData\Local\Temp\playwright-mcp`）に置き換える。
 
@@ -84,9 +88,9 @@ claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestri
 
 ## 使い方
 
-依頼文に目的と素材のパスを書くと、レポートが 1 つ保存される。`create` は、次の図の順に進む。
+依頼文に目的と素材のパスを書くと、レポートが 1 つ保存される。保存先は、依頼文に書かなければ、Claude Code を起動したフォルダ。案を `file://` で開く検証では、`browser_navigate` の確認が出る。承認すると進む。
 
-保存先は、依頼文に書かなければ、Claude Code を起動したフォルダ。
+<img src="docs/images/flow.svg" alt="create の流れ。環境と素材、要件の確定、案の生成と保存、検証、選択と照合、後始末と報告の順に進む。選択で「その他」を選ぶと、案の生成に戻る" width="800">
 
 署名とロゴは、`/html-report:template` で、名前を付けて登録できる（ロゴは PNG・JPEG・WebP で 20 KB まで）。登録があると、`create` が使うかを聞き、案の選択のときに、署名とロゴの表示を別々に聞く。
 
@@ -94,9 +98,7 @@ claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestri
 
 素材は、CSV・Markdown・テキスト・画像（PNG・JPG）・PDF・XLSX・PPTX・HTML を読める。XLSX・PPTX は Python のライブラリが要る（導入方法の任意の項目）。上にない形式は、読めるか試す。
 
-注意: 最後の段階で、選ばなかった案のファイルが削除される。削除したファイルは元に戻せないので、残したい案は、選ぶ前に別の場所へコピーする。
-
-<img src="docs/images/flow.svg" alt="create の流れ。環境と素材、要件の確定、案の生成と保存、検証、選択と照合、後始末と報告の順に進む。選択で「その他」を選ぶと、案の生成に戻る" width="800">
+> **警告:** 最後の段階で、選ばなかった案のファイルが削除され、元に戻せない。残したい案は、選ぶ前に別の場所へコピーする。
 
 要件の確定では、分からない項目だけを聞く。
 
@@ -104,7 +106,7 @@ claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestri
 
 検証では、保存した全案を開いて確かめる。
 
-<img src="docs/images/verify.svg" alt="全案の検証と、選んだ案の照合。全案は、崩れがないこと、外部へのリクエストがないこと、危険な属性や要素がないことを確かめる。選んだ案は、必須の内容、章の順序、読み手、目的、結論の位置、分量、出典と未確定事項、記録の 8 点を照合する。合わない点は、崩れ、安全の検査、照合のそれぞれ最大 3 回まで直す" width="800">
+<img src="docs/images/verify.svg" alt="全案の検証と、選んだ案の照合。全案は、崩れがないこと、外部へのリクエストがないこと、危険な属性や要素と CSP の違いがないことを確かめる。選んだ案は、必須の内容、章の順序、読み手、目的、結論の位置、分量、出典と未確定事項、記録の 8 点を照合する。合わない点は、崩れ、安全の検査、照合のそれぞれ最大 3 回まで直す" width="800">
 
 「その他」で伝えると全案を作り直すが、これは初版の選び直しで、完成後の修正支援ではない。
 
