@@ -103,7 +103,7 @@ Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
   → pip install openpyxl を実行する
 [任意] python-pptx: 未導入（PPTX を読むときだけ要る）
   → pip install python-pptx を実行する
-[情報] プラグインのバージョン: v0.3.0（最新です）
+[情報] プラグインのバージョン: v0.3.1（最新です）
 ```
 
 出力は、項目の行と対処の行だけにする（前置きや結びの文は付けない）。
