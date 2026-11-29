@@ -34,7 +34,7 @@
   <text x="117" y="201" text-anchor="middle" font-size="13">足りない点だけ</text>
   <text x="117" y="221" text-anchor="middle" font-size="13">聞かれる</text>
   <rect class="box" x="224" y="150" width="166" height="92" rx="6"/>
-  <text x="307" y="176" text-anchor="middle" font-size="15" font-weight="700">2 生成・保存</text>
+  <text x="307" y="176" text-anchor="middle" font-size="15" font-weight="700">2 生成</text>
   <text x="307" y="201" text-anchor="middle" font-size="13">2〜3 案の HTML を</text>
   <text x="307" y="221" text-anchor="middle" font-size="13">作業フォルダに作る</text>
   <rect class="box" x="414" y="150" width="166" height="92" rx="6"/>

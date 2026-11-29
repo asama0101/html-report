@@ -1011,6 +1011,12 @@ def test_create選択はJSONの円記号を二重にし_フォルダ選択の出
         assert phrase in select, phrase
 
 
+def test_READMEとdocsのmdに制御文字がない():
+    for path in (ROOT / "README.md", *(ROOT / "docs").glob("*.md")):
+        bad = [c for c in read(path) if 0x80 <= ord(c) <= 0x9F]
+        assert bad == [], f"{path.name} に制御文字がある: {[hex(ord(c)) for c in bad]}"
+
+
 def test_create作業フォルダの親を先に作り_fileは実際の名前で照合する():
     steps = create_steps()
     assert "親の `work` のフォルダがなければ" in steps["保存"]
