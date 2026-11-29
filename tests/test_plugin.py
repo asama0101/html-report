@@ -756,3 +756,9 @@ def test_create照合が記録の読み取りを確かめる():
         assert phrase in check, phrase
     for path in (ROOT / "README.md", *(ROOT / "docs" / "images").glob("*.svg")):
         assert "7 点" not in read(path), path.name
+
+
+def test_create出典に数値の根拠を添える():
+    gen = create_steps()["生成"]
+    for phrase in ("対象期間", "行数", "集計の定義", "全角括弧", "根拠は入れない"):
+        assert phrase in gen, phrase
