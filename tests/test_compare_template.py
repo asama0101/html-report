@@ -111,6 +111,34 @@ def test_iframeのスタイルに幅1280pxがある():
     assert re.search(r"iframe[^{]*\{[^}]*1280px", text)
 
 
+def test_プレビュー枠の高さは100dvhで最小320px():
+    text = read()
+    assert re.search(r"\.preview-wrap\s*\{[^}]*height:\s*100dvh", text)
+    assert re.search(r"\.preview-wrap\s*\{[^}]*min-height:\s*320px", text)
+
+
+def test_プレビュー枠は縮小したiframeをはみ出さず隠す():
+    text = read()
+    assert re.search(r"\.preview\s*\{[^}]*overflow:\s*hidden", text)
+    assert re.search(r"iframe[^{]*\{[^}]*transform-origin:\s*0 0", text)
+
+
+def test_倍率の上限は1で枠の大きさが変わるたびに計算し直す():
+    text = read()
+    assert "Math.min(1," in text
+    assert "'scale(' +" in text
+    assert "new ResizeObserver(fit).observe($('previewBox'))" in text
+    assert "boxW <= 0" in text
+
+
+def test_バッジは倍率を動的に出す():
+    text = read()
+    assert 'id="badge"' in text
+    assert "横にスクロール" not in text
+    assert "px を ' + " in text
+    assert "% で表示" in text
+
+
 def test_操作がタブより前にある():
     html = static_html()
     tabs = html.index('id="tabs"')
