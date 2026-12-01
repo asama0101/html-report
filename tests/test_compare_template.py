@@ -147,12 +147,11 @@ def test_プレビュー枠は縮小したiframeをはみ出さず隠す():
     assert re.search(r"iframe[^{]*\{[^}]*transform-origin:\s*0 0", text)
 
 
-def test_倍率の上限は1で中央に置き枠の大きさが変わるたびに計算し直す():
+def test_倍率の上限は1で広いときはiframeを枠の幅まで広げ枠の大きさが変わるたびに計算し直す():
     text = read()
     assert "var s = Math.min(1, boxW / FRAME_W);" in text
-    assert (
-        "frame.style.marginLeft = Math.max(0, (boxW - FRAME_W * s) / 2) + 'px';" in text
-    )
+    assert "frame.style.width = Math.max(FRAME_W, boxW) + 'px';" in text
+    assert "marginLeft" not in text
     assert "frame.style.transform = 'scale(' + s + ')';" in text
     assert "frame.style.height = (boxH / s) + 'px';" in text
     assert "new ResizeObserver(fit).observe($('previewBox'))" in text
@@ -170,8 +169,17 @@ def test_バッジは倍率を動的に出す():
 def test_操作がタブより前にある():
     html = static_html()
     tabs = html.index('id="tabs"')
-    for marker in ['id="signature"', 'id="logo"', 'id="saveDir"', "表示中の案で保存"]:
+    for marker in ['id="signature"', 'id="logo"', 'id="saveDir"']:
         assert html.index(marker) < tabs, marker
+
+
+def test_保存ボタンは上部のバーに常に出す():
+    html = static_html()
+    bar = html.index('<div class="bar">')
+    wrap = html.index('<div class="preview-wrap">')
+    assert bar < html.index('id="save"') < wrap
+    controls = html.index('<div class="controls"')
+    assert not (controls < html.index('id="save"') < bar)
 
 
 def test_参照ボタンが依頼を置き_setDirが戻す():

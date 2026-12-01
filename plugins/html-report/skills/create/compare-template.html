@@ -27,7 +27,6 @@
   .reason-row { margin: 4px 0 0 76px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
   .reason { color: var(--warn); font-weight: 700; }
   .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
-  .sep { width: 1px; height: 24px; background: #d5dbe1; }
   .redo-label { font-size: 14px; color: var(--muted); }
   .redo-input { width: 260px; max-width: 100%; padding: 6px 10px; font-size: 14px; border: 1px solid #8a96a3; border-radius: 6px; font-family: inherit; }
   button.primary { padding: 8px 20px; font-size: 15px; font-weight: 700; color: #fff; background: var(--accent); border: none; border-radius: 6px; }
@@ -71,9 +70,6 @@
     </div>
   </div>
   <div class="actions">
-    <button type="button" id="save" class="primary">表示中の案で保存</button>
-    <span class="status" id="saveStatus"></span>
-    <span class="sep"></span>
     <label for="redo" class="redo-label">どれも合わないとき</label>
     <input type="text" id="redo" class="redo-input" maxlength="2000" placeholder="作り直しの依頼を書く">
     <button type="button" id="redoBtn" class="secondary">作り直す</button>
@@ -89,7 +85,9 @@
     <span id="desc"></span>
     <span class="broken" id="broken" hidden>崩れが残っています</span>
   </div>
-  <button type="button" id="panelToggle" class="secondary">保存・作り直し…</button>
+  <span class="status" id="saveStatus"></span>
+  <button type="button" id="save" class="primary">表示中の案で保存</button>
+  <button type="button" id="panelToggle" class="secondary">保存先・作り直し…</button>
 </div>
 <div class="preview-wrap">
   <div class="preview" id="previewBox"></div>
@@ -117,7 +115,7 @@
     var boxH = $('previewBox').clientHeight;
     if (boxW <= 0) return;
     var s = Math.min(1, boxW / FRAME_W);
-    frame.style.marginLeft = Math.max(0, (boxW - FRAME_W * s) / 2) + 'px';
+    frame.style.width = Math.max(FRAME_W, boxW) + 'px';
     frame.style.transform = 'scale(' + s + ')';
     frame.style.height = (boxH / s) + 'px';
     $('badge').textContent = 'プレビュー（案の幅 ' + PAGE_W + 'px を ' + Math.round(s * 100) + '% で表示）';
@@ -128,7 +126,7 @@
   function setPanel(open) {
     $('controls').hidden = !open;
     $('panelToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
-    $('panelToggle').textContent = open ? '閉じる' : '保存・作り直し…';
+    $('panelToggle').textContent = open ? '閉じる' : '保存先・作り直し…';
   }
 
   function show(i) {
