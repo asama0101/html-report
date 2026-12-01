@@ -10,3 +10,8 @@
 | 文書 | 決定 |
 |---|---|
 | adr/0001-compare-page-in-playwright-browser.md | 案を Playwright のブラウザの比較ページで開き、決定を `window.__handoff` で読む |
+
+## 実装計画（どの順で作るか）
+| 文書 | 内容 |
+|---|---|
+| plans/compare-preview-fit.md | 比較ページのプレビューを、ウィンドウの大きさに合わせて縮小して表示する |
