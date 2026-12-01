@@ -116,7 +116,8 @@
     var boxW = $('previewBox').clientWidth;
     var boxH = $('previewBox').clientHeight;
     if (boxW <= 0) return;
-    var s = boxW / FRAME_W;
+    var s = Math.min(1, boxW / FRAME_W);
+    frame.style.marginLeft = Math.max(0, (boxW - FRAME_W * s) / 2) + 'px';
     frame.style.transform = 'scale(' + s + ')';
     frame.style.height = (boxH / s) + 'px';
     $('badge').textContent = 'プレビュー（案の幅 ' + PAGE_W + 'px を ' + Math.round(s * 100) + '% で表示）';
