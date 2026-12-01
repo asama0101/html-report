@@ -150,7 +150,9 @@ def test_プレビュー枠は縮小したiframeをはみ出さず隠す():
 def test_倍率の上限は1で中央に置き枠の大きさが変わるたびに計算し直す():
     text = read()
     assert "var s = Math.min(1, boxW / FRAME_W);" in text
-    assert "frame.style.marginLeft = Math.max(0, (boxW - FRAME_W * s) / 2) + 'px';" in text
+    assert (
+        "frame.style.marginLeft = Math.max(0, (boxW - FRAME_W * s) / 2) + 'px';" in text
+    )
     assert "frame.style.transform = 'scale(' + s + ')';" in text
     assert "frame.style.height = (boxH / s) + 'px';" in text
     assert "new ResizeObserver(fit).observe($('previewBox'))" in text
