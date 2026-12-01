@@ -153,12 +153,22 @@ def test_倍率の上限は1で広いときはiframeを枠の幅まで広げる(
     assert "if (boxW <= 0) return;" in text
 
 
+def test_枠の大きさは丸めずに小数のまま測る():
+    text = read()
+    assert "var box = $('previewBox').getBoundingClientRect();" in text
+    assert "var boxW = box.width;" in text
+    assert "var boxH = box.height;" in text
+    assert "clientWidth" not in text
+    assert "clientHeight" not in text
+
+
 def test_バッジは倍率を動的に出す():
     text = read()
     assert 'id="badge"' in text
     assert "横にスクロール" not in text
     assert "$('badge').textContent = " in text
-    assert "Math.round(s * 100) + '% で表示" in text
+    assert "var pct = s < 1 ? Math.min(99, Math.round(s * 100)) : 100;" in text
+    assert "' + pct + '% で表示" in text
 
 
 def test_保存先と保存ボタンは上の操作欄にある():
