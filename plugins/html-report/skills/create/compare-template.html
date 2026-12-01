@@ -11,10 +11,10 @@
   body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg);
          font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif; font-size: 15px; }
   button { font-family: inherit; cursor: pointer; }
-  .head { padding: 8px 32px; background: #fff; border-bottom: 1px solid #d5dbe1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
-  h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: .02em; }
-  .lead { margin: 0; font-size: 13px; color: var(--muted); }
-  .controls { padding: 8px 32px; background: #fff; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 4px 16px; background: #fff; border-bottom: 1px solid var(--line); min-height: 44px; }
+  h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .lead { font-size: 13px; color: var(--muted); }
+  .controls { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; max-height: 60vh; overflow: auto; padding: 10px 32px 12px; background: #fff; border-top: 2px solid var(--accent); box-shadow: 0 -6px 18px rgba(31, 41, 51, .18); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
   .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; font-size: 15px; }
   .row.dir { gap: 8px 12px; }
   .row label.check { display: flex; align-items: center; gap: 8px; }
@@ -36,13 +36,15 @@
   button:disabled { opacity: .5; cursor: not-allowed; }
   button:focus-visible, input:focus-visible { outline: 3px solid #8fb0e6; outline-offset: 1px; }
   .status { font-size: 14px; color: var(--muted); }
-  .tabs { padding: 8px 32px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
-  .tabs button { padding: 6px 24px; font-size: 15px; color: var(--muted); background: #e8ecf0; border: 1px solid var(--line); border-radius: 6px 6px 0 0; }
-  .tabs button[aria-pressed="true"] { padding: 7px 24px; font-weight: 700; color: var(--accent-fg); background: #fff; border-bottom: 1px solid #fff; border-top: 3px solid var(--accent); margin-bottom: -1px; }
-  .plan-info { margin: 0 32px; padding: 6px 20px; background: #fff; border: 1px solid var(--line); border-bottom: none; font-size: 14px; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
-  .plan-name { font-size: 15px; font-weight: 700; }
-  .broken { padding: 2px 10px; background: #fdf0d5; color: #7a4b00; border: 1px solid #e3b865; border-radius: 4px; font-size: 13px; }
-  .preview-wrap { margin: 0 32px 12px; flex: 1 1 0; min-height: 320px; position: relative; background: #fff; border: 1px solid var(--line); border-top: 1px solid #e1e6eb; }
+  .tabs { display: flex; flex-wrap: nowrap; gap: 4px; align-items: center; }
+  .tabs button { padding: 5px 16px; font-size: 14px; color: var(--muted); background: #e8ecf0; border: 1px solid var(--line); border-radius: 6px; white-space: nowrap; }
+  .tabs button[aria-pressed="true"] { font-weight: 700; color: #fff; background: var(--accent); border-color: var(--accent); }
+  .plan-info { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; font-size: 13px; line-height: 1.5; overflow: hidden; }
+  .plan-info #desc { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .plan-name { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .broken { padding: 1px 8px; background: #fdf0d5; color: #7a4b00; border: 1px solid #e3b865; border-radius: 4px; font-size: 12px; white-space: nowrap; }
+  .preview-wrap { margin: 0; flex: 1 1 0; min-height: 320px; position: relative; background: #fff; }
+  #panelToggle { white-space: nowrap; }
   .preview { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
   iframe { display: block; width: 1300px; height: 100%; border: 0; background: #fff; transform-origin: 0 0; }
   .badge { position: absolute; right: 12px; bottom: 10px; padding: 4px 10px; background: var(--fg); color: #fff; font-size: 12px; border-radius: 4px; pointer-events: none; }
@@ -50,11 +52,7 @@
 </style>
 </head>
 <body>
-<div class="head">
-  <h1>案を選んでください</h1>
-  <p class="lead" id="lead"></p>
-</div>
-<div class="controls" id="controls">
+<div class="controls" id="controls" hidden>
   <div class="row">
     <label class="check" id="signatureLabel" hidden><input type="checkbox" id="signature"> 署名を表示する</label>
     <label class="check" id="logoLabel" hidden><input type="checkbox" id="logo"> ロゴを表示する</label>
@@ -82,11 +80,16 @@
     <span class="status" id="redoStatus"></span>
   </div>
 </div>
-<div class="tabs" id="tabs"></div>
-<div class="plan-info">
-  <strong class="plan-name" id="planName"></strong>
-  <span id="desc"></span>
-  <span class="broken" id="broken" hidden>崩れが残っています</span>
+<div class="bar">
+  <h1>案を選んでください</h1>
+  <span class="lead" id="lead" hidden></span>
+  <div class="tabs" id="tabs"></div>
+  <div class="plan-info">
+    <strong class="plan-name" id="planName"></strong>
+    <span id="desc"></span>
+    <span class="broken" id="broken" hidden>崩れが残っています</span>
+  </div>
+  <button type="button" id="panelToggle" class="secondary">保存・作り直し…</button>
 </div>
 <div class="preview-wrap">
   <div class="preview" id="previewBox"></div>
@@ -120,6 +123,12 @@
   }
 
   $('lead').textContent = plans.length + ' 案ができました。タブで見比べて、保存する案を決めます。';
+
+  function setPanel(open) {
+    $('controls').hidden = !open;
+    $('panelToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('panelToggle').textContent = open ? '閉じる' : '保存・作り直し…';
+  }
 
   function show(i) {
     current = i;
@@ -220,17 +229,20 @@
     $('saveStatus').textContent = '';
     $('redoStatus').textContent = '';
     $('reason').textContent = String(message);
+    setPanel(true);
     $('reasonRow').hidden = false;
     $('saveDir').classList.add('invalid');
     $('crossDriveLabel').hidden = !(opts && opts.crossDrive);
     refresh();
   };
 
+  $('panelToggle').addEventListener('click', function () { setPanel($('controls').hidden); });
   $('saveDir').addEventListener('input', refresh);
   $('redo').addEventListener('input', refresh);
 
   show(0);
   refresh();
+  setPanel(!$('saveDir').value.trim());
   new ResizeObserver(fit).observe($('previewBox'));
 })();
 </script>

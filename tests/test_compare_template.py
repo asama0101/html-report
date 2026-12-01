@@ -120,6 +120,27 @@ def test_ページは画面の高さに収め_プレビュー枠は残りの高�
     assert re.search(r"\.preview-wrap\s*\{[^}]*min-height:\s*320px", text)
 
 
+def test_操作欄は画面の下に重ねて置き_ボタンで開閉する():
+    text = read()
+    assert re.search(r"\.controls\s*\{[^}]*position:\s*fixed", text)
+    assert re.search(r'<div class="controls" id="controls" hidden>', text)
+    assert 'id="panelToggle"' in text
+    assert "function setPanel(open) {" in text
+    assert "$('controls').hidden = !open;" in text
+    assert "$('panelToggle').addEventListener('click'" in text
+
+
+def test_保存先が空のときと拒否されたときは操作欄を開く():
+    text = read()
+    assert re.search(r"window\.__reject = function[^}]*setPanel\(true\)", text)
+    assert "setPanel(!$('saveDir').value.trim());" in text
+
+
+def test_プレビュー枠は画面の幅いっぱいに置く():
+    text = read()
+    assert re.search(r"\.preview-wrap\s*\{[^}]*margin:\s*0;", text)
+
+
 def test_プレビュー枠は縮小したiframeをはみ出さず隠す():
     text = read()
     assert re.search(r"\.preview\s*\{[^}]*overflow:\s*hidden", text)
