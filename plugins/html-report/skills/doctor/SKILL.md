@@ -27,7 +27,7 @@ html-report の動作に必要な環境を点検し、結果を、共通の行�
 | 手順 | やること | 終わりの目印 |
 |---|---|---|
 | 1 OS の確認 | Windows かを確かめる | OS の行を出した |
-| 2 Playwright MCP の確認 | ブラウザツールがあり、`file://` を開けるかを確かめる | Playwright MCP の行を出した |
+| 2 Playwright MCP の確認 | ブラウザツールがあり、`file://` を開く許可つきで登録されているかを確かめる | Playwright MCP の行を出した |
 | 3 `artifact-design` の確認 | スキルの一覧を確かめる | `artifact-design` の行を出した |
 | 4 `dataviz` の確認 | スキルの一覧を確かめる | `dataviz` の行を出した |
 | 5 `artifact-diagramming` の確認 | スキルの一覧を確かめる | `artifact-diagramming` の行を出した |
@@ -42,13 +42,13 @@ html-report の動作に必要な環境を点検し、結果を、共通の行�
 Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
 
 ### 手順2: Playwright MCP の確認
-目的: ブラウザツールがあり、作った HTML を `file://` で開けるかを確かめる。
+目的: ブラウザツールがあり、作った HTML を `file://` で開く許可つきで登録されているかを確かめる（ブラウザは開かない）。
 
-- `mcp__playwright__browser_navigate` などのブラウザツールが、ツールの一覧か ToolSearch で見つかり、`browser_navigate` で `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` を `file://` の URL（`\` を `/` にし、各部分をパーセントエンコードする）で開ければ `[OK]`。
-- 開けなければ、エラーの種類（ブラウザがない、タイムアウトなど）を問わず `[NG]` とし、エラーの文をそのまま伝える（`[NG] Playwright MCP: file:// を開けません（<エラーの文>）`）。
-- エラーが `Access to "file:" protocol is blocked` なら、「Playwright MCP が `--allow-unrestricted-file-access` なしで登録されている」と伝える。
-- `browser_navigate` の承認が得られなかったときは、`[NG]` にせず、`[OK] Playwright MCP: ツールはあります（file:// を開けるかは、承認されなかったため確認していません）` とする。
-- ツールが見つからなければ `[NG]`。
+- `mcp__playwright__browser_navigate` などのブラウザツールが、ツールの一覧か ToolSearch で見つかり、`claude mcp list`（Bash）の `playwright` の行に `--allow-unrestricted-file-access` があれば `[OK]`。ブラウザは開かない。
+- ブラウザツールが見つからなければ `[NG]`。
+- `playwright` の行があり、`--allow-unrestricted-file-access` がなければ `[NG]` とし、「Playwright MCP が `--allow-unrestricted-file-access` なしで登録されている」と伝える（`[NG] Playwright MCP: --allow-unrestricted-file-access なしで登録されています`）。
+- `claude mcp list` の承認が得られなかったときは、`[NG]` にせず、`[OK] Playwright MCP: ツールはあります（登録のフラグは、承認されなかったため確認していません）` とする。
+- `playwright` の行がない、または `claude mcp list` を実行できないときも、`[NG]` にせず、`[OK] Playwright MCP: ツールはあります（登録のフラグは、確認できなかったため確認していません）` とする。
 - ツール結果がファイルのパスを報告したとき（Playwright が出力先にスナップショットなどを書いたとき）は、消さずに、次の行に `  → Playwright が <パス> を作った（不要なら削除してよい）` と書く。
 - `mcp__claude-in-chrome__*` があっても `[OK]` としない。
 

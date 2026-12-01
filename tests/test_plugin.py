@@ -445,9 +445,8 @@ def test_環境の判定の要点がcreateとdoctorでそろっている(skill):
         "`artifact-design`",
         "dataviz",
         "artifact-diagramming",
-        '`Access to "file:" protocol is blocked`',
-        "`${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`",
-        "エラーの文をそのまま伝える",
+        "ブラウザは開かない",
+        "`claude mcp list`",
         "「Playwright MCP が `--allow-unrestricted-file-access` なしで"
         "登録されている」と伝える",
     ):
@@ -653,7 +652,7 @@ def test_createがfile_を開けないときの対処を伝える():
     verify = create_steps()["検証"]
     assert '`Access to "file:" protocol is blocked`' in verify
     assert "`--allow-unrestricted-file-access` を付けて登録し直す" in verify
-    assert "手順1 の確認でツール結果が報告したパスも含む" in verify
+    assert "手順1 の確認でツール結果" not in verify
 
 
 def test_doctorはPlaywrightの作ったファイルを消さない():
@@ -669,11 +668,11 @@ def test_createは手順1でdom_checkを読んでおく():
     assert "location.href" not in verify
 
 
-def test_createの止まるときに未検査の案と手順1のファイルの扱いがある():
+def test_createの止まるときに未検査の案の扱いがある():
     stop = section(read(CREATE), "止まるとき")
     assert "手順6 のあと、手順7 の検査が終わる前に止まるとき" in stop
     assert "手順8・9 で止まるときは、その手順の扱いに従う" in stop
-    assert "手順1 の確認でツール結果が報告したパス" in stop
+    assert "手順1 の確認でツール結果" not in stop
 
 
 def test_createの守ることに埋め込みの要点がある():
@@ -872,6 +871,13 @@ def test_createの止まるときが作業フォルダを指す():
 def test_createはbrowser_closeを事前承認する():
     tools = frontmatter(read(CREATE))["allowed-tools"].split()
     assert "mcp__playwright__browser_close" in tools
+
+
+def test_createとdoctorは環境の確認でブラウザを開かない():
+    for skill in CREATE_AND_DOCTOR:
+        text = read(skill)
+        assert "で `file://` の URL" not in text, skill.parent.name
+        assert "plugin.json` を `file://`" not in text, skill.parent.name
 
 
 def test_READMEが保存先の既定を書く():

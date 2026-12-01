@@ -28,9 +28,10 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
 ## 環境の判定方法（`/html-report:doctor` と共通）
 この判定は推定である。実行時に使えなかったら、その時点で止める。
 - OS: Platform が `win32`（Windows）なら「使える」。それ以外は「使えない」。
-- Playwright MCP: `mcp__playwright__browser_navigate` などのブラウザツールが、ツールの一覧か ToolSearch で見つかり、`browser_navigate` で `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` を `file://` の URL（`\` を `/` にし、各部分をパーセントエンコードする）で開ければ「使える」。
-  - 開けなければ、エラーの種類（ブラウザがない、タイムアウトなど）を問わず「使えない」とし、エラーの文をそのまま伝える。
-  - エラーが `Access to "file:" protocol is blocked` なら、「Playwright MCP が `--allow-unrestricted-file-access` なしで登録されている」と伝える。
+- Playwright MCP: `mcp__playwright__browser_navigate` などのブラウザツールが、ツールの一覧か ToolSearch で見つかり、`claude mcp list`（Bash）の `playwright` の行に `--allow-unrestricted-file-access` があれば「使える」。ブラウザは開かない。
+  - ブラウザツールが見つからなければ「使えない」。
+  - `playwright` の行があり、`--allow-unrestricted-file-access` がなければ「使えない」とし、「Playwright MCP が `--allow-unrestricted-file-access` なしで登録されている」と伝える。
+  - `playwright` の行がない、または `claude mcp list` を実行できない（承認されなかったときを含む）ときは、ツールがあれば「使える」とする。`file://` を開けるかは、手順7 で確かめる。
   - `mcp__claude-in-chrome__*` があっても「使える」としない。
 - `artifact-design`: スキルの一覧にあれば「使える」。
 - 任意（なくても動く）: グラフを描くときは `dataviz`、構成図・フロー図を描くときは `artifact-diagramming` がスキルの一覧にあれば、その指針に従う。
@@ -53,7 +54,6 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
 止まるときの後始末:
 - 手順6 のあと、手順7 の検査が終わる前に止まるとき（`dom-check.js` が読めないときなど）は、案のファイルを残し、作業フォルダのパス（素材の内容が入っている）と削除のコマンドを伝え、未検査なので開かないよう添える。
 - 手順7 で全案が不正になったとき、手順8・9 で止まるときは、その手順の扱いに従う。
-- 止まるとき・選ばずに終わるときに、手順1 の確認でツール結果が報告したパスが残っていれば（手順7 の後始末の前に止まったとき）、1 つずつ指定して削除する。削除できなければ、そのパスを伝える。
 
 ## 全体の流れ
 | 手順 | やること | 終わりの目印 |
