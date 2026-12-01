@@ -1,4 +1,4 @@
-状態: 進行中
+状態: 完了
 
 # 比較ページのプレビュー全体表示 実装計画
 
@@ -92,3 +92,7 @@
   git add docs
   git commit -m "docs: 比較ページのプレビューの縮小表示を SPEC に反映する"
   ```
+
+## 実装での変更
+- `resize` イベントの代わりに、枠（`previewBox`）を `ResizeObserver` で監視した。Playwright の `browser_resize` の直後、`resize` の時点では枠の寸法が古く、倍率が 1 回遅れたため。枠の大きさが変わる原因（ウィンドウ・スクロールバー・拡大率）に、まとめて追従できる。
+- 実機の確認では、`scrollWidth === clientWidth` は成り立たない（枠が `overflow: hidden` で、`scrollWidth` は縮小前の幅を返す）。見た目の幅（`getBoundingClientRect().width`）が枠の幅以下であることで確かめた。
