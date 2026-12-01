@@ -147,7 +147,7 @@ def test_プレビュー枠は縮小したiframeをはみ出さず隠す():
     assert re.search(r"iframe[^{]*\{[^}]*transform-origin:\s*0 0", text)
 
 
-def test_倍率の上限は1で広いときはiframeを枠の幅まで広げ枠の大きさが変わるたびに計算し直す():
+def test_倍率の上限は1で広いときはiframeを枠の幅まで広げる():
     text = read()
     assert "var s = Math.min(1, boxW / FRAME_W);" in text
     assert "frame.style.width = Math.max(FRAME_W, boxW) + 'px';" in text
