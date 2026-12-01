@@ -106,14 +106,17 @@ def test_案が1つだけでも保存と作り直しのボタンがある():
     assert re.search(r"<button[^>]*>\s*作り直す\s*</button>", html)
 
 
-def test_iframeのスタイルに幅1280pxがある():
+def test_iframeの幅は案の幅1280pxにスクロールバーの分を足した1300px():
     text = read()
-    assert re.search(r"iframe[^{]*\{[^}]*1280px", text)
+    assert re.search(r"iframe[^{]*\{[^}]*width:\s*1300px", text)
+    assert "var PAGE_W = 1280;" in text
+    assert "var FRAME_W = PAGE_W + 20;" in text
 
 
-def test_プレビュー枠の高さは100dvhで最小320px():
+def test_ページは画面の高さに収め_プレビュー枠は残りの高さで埋める():
     text = read()
-    assert re.search(r"\.preview-wrap\s*\{[^}]*(?<![-\w])height:\s*100dvh", text)
+    assert re.search(r"body\s*\{[^}]*(?<![-\w])height:\s*100dvh", text)
+    assert re.search(r"\.preview-wrap\s*\{[^}]*flex:\s*1 1 0", text)
     assert re.search(r"\.preview-wrap\s*\{[^}]*min-height:\s*320px", text)
 
 
@@ -125,7 +128,7 @@ def test_プレビュー枠は縮小したiframeをはみ出さず隠す():
 
 def test_倍率の上限は1で枠の大きさが変わるたびに計算し直す():
     text = read()
-    assert "var s = Math.min(1, boxW / PAGE_W);" in text
+    assert "var s = Math.min(1, boxW / FRAME_W);" in text
     assert "frame.style.transform = 'scale(' + s + ')';" in text
     assert "frame.style.height = (boxH / s) + 'px';" in text
     assert "new ResizeObserver(fit).observe($('previewBox'))" in text
