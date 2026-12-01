@@ -120,20 +120,14 @@ def test_ページは画面の高さに収め_プレビュー枠は残りの高�
     assert re.search(r"\.preview-wrap\s*\{[^}]*min-height:\s*320px", text)
 
 
-def test_操作欄は画面の下に重ねて置き_ボタンで開閉する():
+def test_操作欄は画面の下に常に出す():
     text = read()
-    assert re.search(r"\.controls\s*\{[^}]*position:\s*fixed", text)
-    assert re.search(r'<div class="controls" id="controls" hidden>', text)
-    assert 'id="panelToggle"' in text
-    assert "function setPanel(open) {" in text
-    assert "$('controls').hidden = !open;" in text
-    assert "$('panelToggle').addEventListener('click'" in text
-
-
-def test_保存先が空のときと拒否されたときは操作欄を開く():
-    text = read()
-    assert re.search(r"window\.__reject = function[^}]*setPanel\(true\)", text)
-    assert "setPanel(!$('saveDir').value.trim());" in text
+    assert "panelToggle" not in text
+    assert "setPanel" not in text
+    assert not re.search(r"\.controls\s*\{[^}]*position:\s*fixed", text)
+    assert '<div class="controls" id="controls">' in text
+    html = static_html()
+    assert html.index('class="preview-wrap"') < html.index('class="controls"')
 
 
 def test_プレビュー枠は画面の幅いっぱいに置く():
@@ -166,20 +160,12 @@ def test_バッジは倍率を動的に出す():
     assert "Math.round(s * 100) + '% で表示" in text
 
 
-def test_操作がタブより前にある():
+def test_保存先と保存ボタンは下の操作欄にある():
     html = static_html()
-    tabs = html.index('id="tabs"')
-    for marker in ['id="signature"', 'id="logo"', 'id="saveDir"']:
-        assert html.index(marker) < tabs, marker
-
-
-def test_保存ボタンは上部のバーに常に出す():
-    html = static_html()
-    bar = html.index('<div class="bar">')
-    wrap = html.index('<div class="preview-wrap">')
-    assert bar < html.index('id="save"') < wrap
-    controls = html.index('<div class="controls"')
-    assert not (controls < html.index('id="save"') < bar)
+    controls = html.index('class="controls"')
+    for marker in ['id="signature"', 'id="logo"', 'id="saveDir"', 'id="save"']:
+        assert html.index(marker) > controls, marker
+    assert html.index('id="tabs"') < controls
 
 
 def test_参照ボタンが依頼を置き_setDirが戻す():
