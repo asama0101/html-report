@@ -11,10 +11,10 @@
   body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg);
          font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif; font-size: 15px; }
   button { font-family: inherit; cursor: pointer; }
-  .bar { display: flex; align-items: center; gap: 16px; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--line); min-height: 64px; }
+  .bar { display: flex; align-items: center; gap: 16px; padding: 10px 24px; background: #fff; min-height: 64px; }
   h1 { margin: 0; font-size: 20px; font-weight: 700; white-space: nowrap; letter-spacing: .02em; }
   .lead { font-size: 13px; color: var(--muted); }
-  .controls { flex: none; padding: 10px 24px; background: #fff; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
+  .controls { flex: none; padding: 8px 24px 10px; background: #fff; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
   .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; font-size: 15px; }
   .row.dir { gap: 8px 12px; }
   .row label.check { display: flex; align-items: center; gap: 8px; }
@@ -60,10 +60,6 @@
     <span class="broken" id="broken" hidden>崩れが残っています</span>
   </div>
 </div>
-<div class="preview-wrap">
-  <div class="preview" id="previewBox"></div>
-  <div class="badge" id="badge">プレビュー（案の幅 1280px を 100% で表示）</div>
-</div>
 <div class="controls" id="controls">
   <div class="row">
     <label class="check" id="signatureLabel" hidden><input type="checkbox" id="signature"> 署名を表示する</label>
@@ -90,6 +86,10 @@
     <button type="button" id="redoBtn" class="secondary">作り直す</button>
     <span class="status" id="redoStatus"></span>
   </div>
+</div>
+<div class="preview-wrap">
+  <div class="preview" id="previewBox"></div>
+  <div class="badge" id="badge">プレビュー（案の幅 1280px を 100% で表示）</div>
 </div>
 <script type="application/json" id="data">{"plans": [], "signature": null, "logo": null, "saveDir": ""}</script>
 <script>

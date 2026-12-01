@@ -120,14 +120,15 @@ def test_ページは画面の高さに収め_プレビュー枠は残りの高�
     assert re.search(r"\.preview-wrap\s*\{[^}]*min-height:\s*320px", text)
 
 
-def test_操作欄は画面の下に常に出す():
+def test_操作欄は画面の上のバーの下に常に出す():
     text = read()
     assert "panelToggle" not in text
     assert "setPanel" not in text
     assert not re.search(r"\.controls\s*\{[^}]*position:\s*fixed", text)
     assert '<div class="controls" id="controls">' in text
     html = static_html()
-    assert html.index('class="preview-wrap"') < html.index('class="controls"')
+    assert html.index('class="bar"') < html.index('class="controls"')
+    assert html.index('class="controls"') < html.index('class="preview-wrap"')
 
 
 def test_プレビュー枠は画面の幅いっぱいに置く():
@@ -160,7 +161,7 @@ def test_バッジは倍率を動的に出す():
     assert "Math.round(s * 100) + '% で表示" in text
 
 
-def test_保存先と保存ボタンは下の操作欄にある():
+def test_保存先と保存ボタンは上の操作欄にある():
     html = static_html()
     controls = html.index('class="controls"')
     for marker in ['id="signature"', 'id="logo"', 'id="saveDir"', 'id="save"']:
