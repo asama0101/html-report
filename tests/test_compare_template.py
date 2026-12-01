@@ -106,16 +106,67 @@ def test_案が1つだけでも保存と作り直しのボタンがある():
     assert re.search(r"<button[^>]*>\s*作り直す\s*</button>", html)
 
 
-def test_iframeのスタイルに幅1280pxがある():
+def test_iframeの幅は案の幅1280pxにスクロールバーの分を足した1300px():
     text = read()
-    assert re.search(r"iframe[^{]*\{[^}]*1280px", text)
+    assert re.search(r"iframe[^{]*\{[^}]*width:\s*1300px", text)
+    assert "var PAGE_W = 1280;" in text
+    assert "var FRAME_W = PAGE_W + 20;" in text
 
 
-def test_操作がタブより前にある():
+def test_ページは画面の高さに収め_プレビュー枠は残りの高さで埋める():
+    text = read()
+    assert re.search(r"body\s*\{[^}]*(?<![-\w])height:\s*100dvh", text)
+    assert re.search(r"\.preview-wrap\s*\{[^}]*flex:\s*1 1 0", text)
+    assert re.search(r"\.preview-wrap\s*\{[^}]*min-height:\s*320px", text)
+
+
+def test_操作欄は画面の上のバーの下に常に出す():
+    text = read()
+    assert "panelToggle" not in text
+    assert "setPanel" not in text
+    assert not re.search(r"\.controls\s*\{[^}]*position:\s*fixed", text)
+    assert '<div class="controls" id="controls">' in text
     html = static_html()
-    tabs = html.index('id="tabs"')
-    for marker in ['id="signature"', 'id="logo"', 'id="saveDir"', "表示中の案で保存"]:
-        assert html.index(marker) < tabs, marker
+    assert html.index('class="bar"') < html.index('class="controls"')
+    assert html.index('class="controls"') < html.index('class="preview-wrap"')
+
+
+def test_プレビュー枠は画面の幅いっぱいに置く():
+    text = read()
+    assert re.search(r"\.preview-wrap\s*\{[^}]*margin:\s*0;", text)
+
+
+def test_プレビュー枠は縮小したiframeをはみ出さず隠す():
+    text = read()
+    assert re.search(r"\.preview\s*\{[^}]*overflow:\s*hidden", text)
+    assert re.search(r"iframe[^{]*\{[^}]*transform-origin:\s*0 0", text)
+
+
+def test_倍率の上限は1で広いときはiframeを枠の幅まで広げる():
+    text = read()
+    assert "var s = Math.min(1, boxW / FRAME_W);" in text
+    assert "frame.style.width = Math.max(FRAME_W, boxW) + 'px';" in text
+    assert "marginLeft" not in text
+    assert "frame.style.transform = 'scale(' + s + ')';" in text
+    assert "frame.style.height = (boxH / s) + 'px';" in text
+    assert "new ResizeObserver(fit).observe($('previewBox'))" in text
+    assert "if (boxW <= 0) return;" in text
+
+
+def test_バッジは倍率を動的に出す():
+    text = read()
+    assert 'id="badge"' in text
+    assert "横にスクロール" not in text
+    assert "$('badge').textContent = " in text
+    assert "Math.round(s * 100) + '% で表示" in text
+
+
+def test_保存先と保存ボタンは上の操作欄にある():
+    html = static_html()
+    controls = html.index('class="controls"')
+    for marker in ['id="signature"', 'id="logo"', 'id="saveDir"', 'id="save"']:
+        assert html.index(marker) > controls, marker
+    assert html.index('id="tabs"') < controls
 
 
 def test_参照ボタンが依頼を置き_setDirが戻す():

@@ -136,6 +136,14 @@ def doctor_step(number):
     return m.group(1)
 
 
+def test_createは比較ページを開く前にブラウザを閉じてビューポートを戻す():
+    select = create_steps()["選択"]
+    close = "比較ページを開く前に、`browser_close` で手順7 のブラウザを閉じる"
+    assert close in select
+    assert select.index(close) < select.index("`browser_navigate` で、`compare.html`")
+    assert "1280×720" in select
+
+
 def test_createが比較ページを開いて待つ():
     select = create_steps()["選択"]
     for phrase in (
