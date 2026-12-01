@@ -52,15 +52,15 @@ Claude Code の中で実行する。
    ```
    claude mcp list
    ```
-   `playwright` の行に `--allow-unrestricted-file-access` があれば、この手順は要らない。行がなければ 3 へ。フラグがない、または `@latest` で登録済みで版を固定したいときは、2 へ。
+   `playwright` の行に `--allow-unrestricted-file-access` と `--isolated` があれば、この手順は要らない。行がなければ 3 へ。どちらかのフラグがない、または `@latest` で登録済みで版を固定したいときは、2 へ。
 2. 登録を外す。
    > **警告:** `playwright` の登録が消える。3 で登録し直せば戻る。ほかの引数を付けていたときは、先に `claude mcp list` の行を控える。
    ```
    claude mcp remove -s user playwright
    ```
-3. 登録する。`--allow-unrestricted-file-access` は、作った HTML を `file://` で開くために必要。Edge だけのときは、末尾に `--browser msedge` を足す。ウィンドウのあるブラウザで動かすので、`--headless` は付けない（比較ページのウィンドウが見えなくなる）。
+3. 登録する。`--allow-unrestricted-file-access` は、作った HTML を `file://` で開くために必要。`--isolated` は、起動のたびに別のプロファイルを使う（保存しない）指定で、複数のセッションで同時に使うときに、ブラウザが `already in use` で起動しないことを避ける（同時に使わないなら、なくても動く）。Edge だけのときは、末尾に `--browser msedge` を足す。ウィンドウのあるブラウザで動かすので、`--headless` は付けない（比較ページのウィンドウが見えなくなる）。
    ```
-   claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --allow-unrestricted-file-access --output-dir "$TEMP/playwright-mcp"
+   claude mcp add -s user playwright -- npx @playwright/mcp@0.0.84 --isolated --allow-unrestricted-file-access --output-dir "$TEMP/playwright-mcp"
    ```
 4. Claude Code を再起動する。
 

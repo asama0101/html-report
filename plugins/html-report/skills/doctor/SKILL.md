@@ -47,6 +47,7 @@ Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
 - `mcp__playwright__browser_navigate` などのブラウザツールが、ツールの一覧か ToolSearch で見つかり、`claude mcp list`（Bash）の `playwright` の行に `--allow-unrestricted-file-access` があれば `[OK]`。ブラウザは開かない。
 - ブラウザツールが見つからなければ `[NG]`。
 - `playwright` の行があり、`--allow-unrestricted-file-access` がなければ `[NG]` とし、「Playwright MCP が `--allow-unrestricted-file-access` なしで登録されている」と伝える（`[NG] Playwright MCP: --allow-unrestricted-file-access なしで登録されています`）。
+- `playwright` の行を読めて、`--isolated` がなければ、`[OK]` の行の次に、`[任意] Playwright MCP の同時利用: --isolated が付いていません（複数のセッションで同時に使うと already in use になることがあります）` と、対処の行 `  → README の導入方法の手順 2 で、削除してから --isolated 付きで登録し直す` を出す（`[NG]` にしない）。同時に使わない人には要らない。
 - `claude mcp list` の承認が得られなかったときは、`[NG]` にせず、`[OK] Playwright MCP: ツールはあります（登録のフラグは、承認されなかったため確認していません）` とする。
 - `playwright` の行がない、または `claude mcp list` を実行できないときも、`[NG]` にせず、`[OK] Playwright MCP: ツールはあります（登録のフラグは、確認できなかったため確認していません）` とする。
 - ツール結果がファイルのパスを報告したとき（Playwright が出力先にスナップショットなどを書いたとき）は、消さずに、次の行に `  → Playwright が <パス> を作った（不要なら削除してよい）` と書く。
@@ -95,6 +96,8 @@ Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
 ```
 [OK] OS: Windows
 [OK] Playwright MCP: 使えます
+[任意] Playwright MCP の同時利用: --isolated が付いていません（複数のセッションで同時に使うと already in use になることがあります）
+  → README の導入方法の手順 2 で、削除してから --isolated 付きで登録し直す
 [NG] artifact-design: 使えません
   → README の「導入方法」の冒頭を見る
 [任意] dataviz: 未導入（なくても動く）

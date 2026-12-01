@@ -12,6 +12,10 @@
 - チャットで選ぶ
 - やめる
 
+## Playwright のブラウザが `already in use` で起動しない
+
+複数のセッションで、Playwright MCP を同時に使うと起きることがある（同じプロファイルを取り合う）。`claude mcp list` で、`playwright` の行に `--isolated` があるか確かめる。なければ、[導入方法の手順 2](../README.md#2-playwright-mcp-を入れる)で、削除してから `--isolated` 付きで登録し直し、Claude Code を再起動する。`/html-report:doctor` でも、`--isolated` の有無を確かめられる（`[任意]`）。
+
 ## 保存先が拒否される
 
 拒否の理由が、比較ページの保存先の欄の下に出る。使えない保存先の主な例は、次のとおり。

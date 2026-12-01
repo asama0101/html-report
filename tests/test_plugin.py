@@ -880,6 +880,25 @@ def test_createとdoctorは環境の確認でブラウザを開かない():
         assert "plugin.json` を `file://`" not in text, skill.parent.name
 
 
+def test_doctorは_isolatedがなければ任意で知らせ_NGにしない():
+    doctor = read(PLUGIN / "skills" / "doctor" / "SKILL.md")
+    assert (
+        "[任意] Playwright MCP の同時利用: --isolated が付いていません"
+        "（複数のセッションで同時に使うと already in use になることがあります）"
+    ) in doctor
+    assert (
+        "  → README の導入方法の手順 2 で、削除してから --isolated 付きで登録し直す"
+    ) in doctor
+    assert "[NG] Playwright MCP: --isolated" not in doctor
+    assert "`claude mcp get playwright`" not in doctor
+
+
+def test_READMEの登録コマンドに_isolatedを足し_困ったときにalready_in_useがある():
+    readme = read(ROOT / "README.md")
+    assert re.search(r"claude mcp add .*--isolated", readme)
+    assert "already in use" in read(ROOT / "docs" / "troubleshooting.md")
+
+
 def test_READMEが保存先の既定を書く():
     assert "保存先は、依頼文に書かなければ" in read(ROOT / "README.md")
 
