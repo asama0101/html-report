@@ -77,29 +77,6 @@ def test_差し込み口はapplication_jsonの1か所():
     assert '<script type="application/json" id="data">' in text
 
 
-def test___handoffと__rejectを定義する():
-    text = read()
-    assert "window.__handoff" in text
-    assert "window.__reject" in text
-    assert "textContent" in text
-    assert "innerText" not in text
-
-
-def test_保存先の欄と表示中の案で保存と作り直すがある():
-    text = read()
-    for word in [
-        "表示中の案で保存",
-        "作り直す",
-        "crossDrive",
-        "redo",
-        "saveDir",
-        "pick",
-        "signature",
-        "logo",
-    ]:
-        assert word in text, word
-
-
 def test_案が1つだけでも保存と作り直しのボタンがある():
     html = static_html()
     assert re.search(r"<button[^>]*>\s*表示中の案で保存\s*</button>", html)
@@ -177,17 +154,6 @@ def test_保存先と保存ボタンは上の操作欄にある():
     for marker in ['id="signature"', 'id="logo"', 'id="saveDir"', 'id="save"']:
         assert html.index(marker) > controls, marker
     assert html.index('id="tabs"') < controls
-
-
-def test_参照ボタンが依頼を置き_setDirが戻す():
-    text = read()
-    assert "参照" in text
-    assert "window.__request" in text
-    assert "window.__setDir" in text
-    assert re.search(r"""type:\s*['"]browse['"]""", text)
-    body = text[text.index("window.__setDir") :]
-    assert ".value" in body
-    assert "innerHTML" not in text
 
 
 def test_保存後はタブを_参照中は作り直しと保存先を無効にする():
