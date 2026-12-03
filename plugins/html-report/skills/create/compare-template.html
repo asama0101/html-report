@@ -118,7 +118,9 @@
     frame.style.transform = 'scale(' + s + ')';
     frame.style.height = (boxH / s) + 'px';
     var pct = s < 1 ? Math.min(99, Math.round(s * 100)) : 100;
-    $('badge').textContent = 'プレビュー（案の幅 ' + PAGE_W + 'px を ' + pct + '% で表示）';
+    $('badge').textContent = s < 1
+      ? 'プレビュー（案の幅 ' + PAGE_W + 'px を ' + pct + '% で表示）'
+      : 'プレビュー（幅 ' + Math.round(boxW) + 'px で表示。検証は ' + PAGE_W + 'px）';
   }
 
   $('lead').textContent = plans.length + ' 案ができました。タブで見比べて、保存する案を決めます。';
