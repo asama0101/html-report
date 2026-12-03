@@ -1,6 +1,6 @@
 ---
 name: doctor
-description: html-report が動く環境かを点検し、足りないものと対処の手順を出す。Playwright MCP・artifact-design・dataviz・artifact-diagramming・openpyxl・python-pptx の有無（と OS）と、GitHub をマーケットプレイスに登録していれば最新版かどうかを、項目ごとに伝える。「環境を点検して」「doctor」「動かない原因を調べて」と頼まれたときに使う。何も変更しない（Playwright がファイルを作ることはある）。レポートの作成には使わない（create）。Windows 専用。
+description: html-report が動く環境かを点検し、足りないものと対処の手順を出す。Playwright MCP・dataviz・artifact-diagramming・openpyxl・python-pptx の有無（と OS）と、GitHub をマーケットプレイスに登録していれば最新版かどうかを、項目ごとに伝える。「環境を点検して」「doctor」「動かない原因を調べて」と頼まれたときに使う。何も変更しない（Playwright がファイルを作ることはある）。レポートの作成には使わない（create）。Windows 専用。
 disable-model-invocation: true
 ---
 
@@ -17,7 +17,6 @@ html-report の動作に必要な環境を点検し、結果を、共通の行�
 | `[情報]` | プラグインのバージョンと、最新版の確認結果 |
 | Playwright MCP | ブラウザを操作するツール群。作った HTML を `file://` で開いて確かめるのに使う |
 | ToolSearch | 遅延読み込みのツールを探すツール |
-| `artifact-design` | デザインの指針を持つスキル |
 | `dataviz` | グラフの指針を持つスキル |
 | `artifact-diagramming` | 図の指針を持つスキル |
 
@@ -28,11 +27,10 @@ html-report の動作に必要な環境を点検し、結果を、共通の行�
 |---|---|---|
 | 1 OS の確認 | Windows かを確かめる | OS の行を出した |
 | 2 Playwright MCP の確認 | ブラウザツールがあり、`file://` を開く許可つきで登録されているかを確かめる | Playwright MCP の行を出した |
-| 3 `artifact-design` の確認 | スキルの一覧を確かめる | `artifact-design` の行を出した |
-| 4 `dataviz` の確認 | スキルの一覧を確かめる | `dataviz` の行を出した |
-| 5 `artifact-diagramming` の確認 | スキルの一覧を確かめる | `artifact-diagramming` の行を出した |
-| 6 Python ライブラリの確認 | `openpyxl` と `python-pptx` が使えるかを確かめる（XLSX・PPTX を読むときだけ要る） | `openpyxl` と `python-pptx` の行を出した |
-| 7 プラグインのバージョンの確認 | 現在のバージョンと、GitHub の最新を比べる | バージョンの行を出した |
+| 3 `dataviz` の確認 | スキルの一覧を確かめる | `dataviz` の行を出した |
+| 4 `artifact-diagramming` の確認 | スキルの一覧を確かめる | `artifact-diagramming` の行を出した |
+| 5 Python ライブラリの確認 | `openpyxl` と `python-pptx` が使えるかを確かめる（XLSX・PPTX を読むときだけ要る） | `openpyxl` と `python-pptx` の行を出した |
+| 6 プラグインのバージョンの確認 | 現在のバージョンと、GitHub の最新を比べる | バージョンの行を出した |
 
 ## 手順
 
@@ -53,27 +51,22 @@ Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
 - ツール結果がファイルのパスを報告したとき（Playwright が出力先にスナップショットなどを書いたとき）は、消さずに、次の行に `  → Playwright が <パス> を作った（不要なら削除してよい）` と書く。
 - `mcp__claude-in-chrome__*` があっても `[OK]` としない。
 
-### 手順3: `artifact-design` の確認
-目的: デザインの指針のスキルが使えるかを確かめる。
-
-スキルの一覧に `artifact-design` があれば `[OK]`、なければ `[NG]`。
-
-### 手順4: `dataviz` の確認
+### 手順3: `dataviz` の確認
 目的: グラフの指針のスキルがあるかを確かめる（なくても動く）。
 
 スキルの一覧にあれば `[OK]`、なければ `[任意]`（未導入でも動く）。
 
-### 手順5: `artifact-diagramming` の確認
+### 手順4: `artifact-diagramming` の確認
 目的: 図の指針のスキルがあるかを確かめる（なくても動く）。
 
 スキルの一覧にあれば `[OK]`、なければ `[任意]`（未導入でも動く）。
 
-### 手順6: Python ライブラリの確認
+### 手順5: Python ライブラリの確認
 目的: XLSX・PPTX を読むための Python ライブラリがあるかを確かめる（なくても動く）。
 
 先に Python を選ぶ。Bash で `which -a python python3 py` を実行して、PATH にある候補を並べ、パスに `WindowsApps` を含むもの（起動できないスタブ）を除く。残りを先頭から順に試し、最初に起動できたものを使う。選んだ Python で `-I -c "import openpyxl"` と `-I -c "import pptx"` を実行する。使えれば `[OK]`、起動できてライブラリがなければ `[任意]`（XLSX・PPTX を読むときだけ要る）。候補が 1 つも残らない、またはどれも起動できなければ、ライブラリの 2 行の代わりに `[任意] Python: 起動できません（未導入か、WindowsApps のスタブ）` の 1 行を出し、次の行に `  → 設定の「アプリ実行エイリアス」で python.exe を切るか、本物の Python を PATH の先頭に置く` を書く。承認の確認が出る。承認されないときは `[任意]`（確認できなかった）にする。
 
-### 手順7: プラグインのバージョンの確認
+### 手順6: プラグインのバージョンの確認
 目的: html-report 本体の現在のバージョンと、GitHub 上の最新を比べる。
 
 読み取りだけを行う。行の頭は `[情報] プラグインのバージョン: v<現在のバージョン>`。次の順に調べる（番号は、この手順の中の番号）。
@@ -89,7 +82,6 @@ Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
 `[NG]` の項目には、README の該当する節を添える。
 - OS → 「導入方法」の冒頭
 - Playwright MCP → 「導入方法」の 2
-- `artifact-design` → 「導入方法」の冒頭
 
 出力の例:
 
@@ -98,8 +90,6 @@ Platform が `win32`（Windows）なら `[OK]`、それ以外は `[NG]`。
 [OK] Playwright MCP: 使えます
 [任意] Playwright MCP の同時利用: --isolated が付いていません（複数のセッションで同時に使うと already in use になることがあります）
   → README の導入方法の手順 2 で、削除してから --isolated 付きで登録し直す
-[NG] artifact-design: 使えません
-  → README の「導入方法」の冒頭を見る
 [任意] dataviz: 未導入（なくても動く）
 [任意] artifact-diagramming: 未導入（なくても動く）
 [任意] openpyxl: 未導入（XLSX を読むときだけ要る）
