@@ -424,7 +424,10 @@ def test_createがデザイン方向を案ごとに決める():
 
 def test_createがArtifactとして公開しない():
     text = create_text()
-    rule = "文書コネクタ（Claude Docs など）のツールは、公開・プレビューを含めて"
+    rule = (
+        "Artifact・ArtifactCheck と、文書コネクタ（Claude Docs など）のツールは、"
+        "公開・プレビューを含めて"
+    )
     assert text.count(rule) == 1
     assert rule in section(read(CREATE_DIR / "SKILL.md"), "守ること")
 
@@ -449,6 +452,17 @@ def test_環境の判定の要点がcreateとdoctorでそろっている(skill):
     ):
         assert phrase in text, f"{skill.parent.name} に「{phrase}」がない"
     assert "artifact-design" not in text, skill.parent.name
+
+
+def test_designの色の数え方が矛盾しない():
+    design = read(CREATE_DIR / "references" / "design.md")
+    assert "意味の色は、この 4〜6 個に数えない" in design
+
+
+def test_generateのHTMLの仕様に骨組みの規定がある():
+    spec = section(read(CREATE_DIR / "references" / "generate.md"), "HTML の仕様")
+    assert "`<!DOCTYPE html>`" in spec
+    assert '`<meta charset="utf-8">`' in spec
 
 
 def test_READMEの画像が実在し代替テキストがある():
