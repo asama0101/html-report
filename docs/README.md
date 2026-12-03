@@ -11,8 +11,4 @@
 | 文書 | 決定 |
 |---|---|
 | adr/0001-compare-page-in-playwright-browser.md | 案を Playwright のブラウザの比較ページで開き、決定を `window.__handoff` で読む |
-
-## 実装計画（どの順で作るか）
-| 文書 | 内容 |
-|---|---|
-| plans/own-design-guide.md | デザイン指針の自前化（artifact-design への依存をやめる） |
+| adr/0002-own-design-guide.md | デザインの指針を `references/design.md` に持ち、artifact-design に頼らない |

@@ -32,7 +32,6 @@
 - Windows 11（Windows 専用）、Claude Code（動作確認は 2.1.328）
 - Playwright MCP（ブラウザを操作して、作った HTML を確かめる部品。手順 2 で入れる）
 - Node.js 20 以上（動作確認は 24.13.1）、Chrome または Edge、ネットワーク接続（Playwright MCP の取得と、`/html-report:doctor` の最新バージョンの確認に使う）
-- `artifact-design` スキル（Claude Code に同梱。`/skills` の一覧にあること）
 - 任意: Python 3（1000 行超の CSV の集計と、XLSX・PPTX の読み取り。XLSX は `openpyxl`、PPTX は `python-pptx` が要る。`pip install openpyxl python-pptx` で入れる。版は固定しない。読めなくなったときは、この行を見直す。Python の実行は、そのつど承認が要る）、`dataviz`・`artifact-diagramming` スキル（グラフと図の指針）、Git（オフライン導入の clone）
 
 ### 1. プラグインを入れる
@@ -125,7 +124,7 @@ claude plugin uninstall html-report@html-report
 ## 困ったとき
 
 ### 「使えないもの」が伝えられ、HTML が作られない
-OS・Playwright MCP・`artifact-design` のどれかが使えない。`/html-report:doctor` を実行し、`→` の行に従う。
+OS・Playwright MCP のどちらかが使えない。`/html-report:doctor` を実行し、`→` の行に従う。
 
 ### 検証で、作業フォルダの HTML を `file://` で開けず止まる
 `claude mcp list` で、`playwright` の行に `--allow-unrestricted-file-access` があるか確かめる。なければ、導入方法の手順 2 をやり直す。

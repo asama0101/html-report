@@ -261,7 +261,7 @@ def test_doctorが案内するREADMEの節がある():
     assert re.findall(r"^- .+? → 「導入方法」の冒頭", doctor, re.MULTILINE)
     assert "前提条件" not in doctor
     prerequisites = re.split(r"^### ", readme.split("## 導入方法")[1], flags=re.M)[0]
-    assert "artifact-design" in prerequisites
+    assert "artifact-design" not in prerequisites
     assert "困ったとき" not in doctor
 
 
