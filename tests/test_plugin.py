@@ -440,7 +440,6 @@ def test_環境の判定の要点がcreateとdoctorでそろっている(skill):
         "mcp__playwright__browser_navigate",
         "ToolSearch",
         "mcp__claude-in-chrome__*",
-        "`artifact-design`",
         "dataviz",
         "artifact-diagramming",
         "ブラウザは開かない",
@@ -449,6 +448,7 @@ def test_環境の判定の要点がcreateとdoctorでそろっている(skill):
         "登録されている」と伝える",
     ):
         assert phrase in text, f"{skill.parent.name} に「{phrase}」がない"
+    assert "artifact-design" not in text, skill.parent.name
 
 
 def test_READMEの画像が実在し代替テキストがある():
@@ -1205,8 +1205,8 @@ def test_READMEのoutput_dirはPythonに頼らない():
 
 
 def test_doctorはPythonの候補からWindowsAppsのスタブを除く():
-    step = read(PLUGIN / "skills" / "doctor" / "SKILL.md").split("### 手順6")[1]
-    step = step.split("### 手順7")[0]
+    step = read(PLUGIN / "skills" / "doctor" / "SKILL.md").split("### 手順5")[1]
+    step = step.split("### 手順6")[0]
     for phrase in ("`which -a python python3 py`", "WindowsApps", "除く"):
         assert phrase in step, phrase
 
