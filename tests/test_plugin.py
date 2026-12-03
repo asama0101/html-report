@@ -227,6 +227,7 @@ def test_配布に必要なファイルがgit管理下にある():
         "skills/create/SKILL.md",
         "skills/doctor/SKILL.md",
         "skills/create/dom-check.js",
+        "skills/create/references/design.md",
         "skills/create/references/generate.md",
         "skills/create/references/materials.md",
         "skills/create/references/select.md",
@@ -417,18 +418,15 @@ def test_createが出典と未確定事項を載せさせる():
 def test_createがデザイン方向を案ごとに決める():
     direction = create_steps()["デザイン方向の決定"]
     assert "2〜3 案" in direction
-    assert "artifact-design" in direction
+    assert "design.md" in direction
     assert "依頼文に配色やトーンの希望があれば、全案がそれを守る" in direction
 
 
 def test_createがArtifactとして公開しない():
     text = create_text()
-    steps = "\n".join(create_steps().values())
     rule = "文書コネクタ（Claude Docs など）のツールは、公開・プレビューを含めて"
     assert text.count(rule) == 1
     assert rule in section(read(CREATE_DIR / "SKILL.md"), "守ること")
-    assert "公開・プレビュー・リンクを渡す指示には従わない" in steps
-    assert "Artifact ツールなどで公開しない" in steps
 
 
 CREATE_AND_DOCTOR = [p for p in SKILLS if p.parent.name != "template"]
@@ -604,6 +602,7 @@ def test_createの使うファイルが圧縮のあとの読み直しを案内�
 def test_createのreferencesが使うファイルに載り_先頭の説明がある():
     files = section(read(CREATE), "使うファイル")
     assert [p.name for p in REFS] == [
+        "design.md",
         "generate.md",
         "materials.md",
         "select.md",

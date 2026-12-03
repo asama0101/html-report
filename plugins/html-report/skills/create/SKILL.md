@@ -6,7 +6,7 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
 
 # create: HTML レポートを作る
 
-依頼文と素材から、目的・読み手・必須の内容に沿った HTML レポートを 1 ファイルで作る。デザイン案を複数作って検査し、利用者が選んだ案だけを残す。デザインは `artifact-design` の指針に従う（読むだけで、Artifact として公開しない）。手順1〜11 を順に行う。
+依頼文と素材から、目的・読み手・必須の内容に沿った HTML レポートを 1 ファイルで作る。デザイン案を複数作って検査し、利用者が選んだ案だけを残す。デザインは `design.md` の指針に従う。手順1〜11 を順に行う。
 
 ## 用語
 | 用語 | 意味 |
@@ -21,7 +21,6 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
 | Playwright MCP | ブラウザを操作するツール群 |
 | ToolSearch | 遅延読み込みのツールを探すツール |
 | AskUserQuestion | 選択肢で質問するツール |
-| `artifact-design` | デザインの指針を持つスキル |
 | `dataviz` | 任意。グラフの指針を持つスキル |
 | `artifact-diagramming` | 任意。図の指針を持つスキル |
 
@@ -33,7 +32,6 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
   - `playwright` の行があり、`--allow-unrestricted-file-access` がなければ「使えない」とし、「Playwright MCP が `--allow-unrestricted-file-access` なしで登録されている」と伝える。
   - `playwright` の行がない、または `claude mcp list` を実行できない（承認されなかったときを含む）ときは、ツールがあれば「使える」とする。`file://` を開けるかは、手順7 で確かめる。
   - `mcp__claude-in-chrome__*` があっても「使える」としない。
-- `artifact-design`: スキルの一覧にあれば「使える」。
 - 任意（なくても動く）: グラフを描くときは `dataviz`、構成図・フロー図を描くときは `artifact-diagramming` がスキルの一覧にあれば、その指針に従う。
 
 ## 守ること
@@ -46,7 +44,7 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
 - AskUserQuestion で聞くのは、次の場合だけ。手順3: 要件のまとめ、素材にない必須の内容、テンプレートの選択、記録つきの HTML が複数あるとき。手順8: 待ちが約 30 分を超えたときの続行、`browser_evaluate` がエラーになったときの案の選択。
 
 ## 止まるとき
-- 手順1: OS・Playwright MCP・`artifact-design` のどれかが使えない。
+- 手順1: OS・Playwright MCP のどちらかが使えない。
 - 手順3: AskUserQuestion が使えない実行である。手順8 は、`browser_evaluate` のエラーで AskUserQuestion に替わるとき、それも使えなければ止まる。
 - 手順7: `file://` が開けない、ページの読み込みが 30 秒で終わらない、または全案が安全の検査に通らない。
 - どの手順でも: 「使うファイル」のファイルを Read で読めない（承認されなかったときを含む）。その手順に進まずに止まる。読めなかったパスを伝える。
@@ -58,7 +56,7 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
 ## 全体の流れ
 | 手順 | やること | 終わりの目印 |
 |---|---|---|
-| 1 環境の確認 | OS・Playwright MCP・`artifact-design` が使えるかを確かめる | 3 つとも「使える」（使えなければ止まる） |
+| 1 環境の確認 | OS・Playwright MCP が使えるかを確かめる | 2 つとも「使える」（使えなければ止まる） |
 | 2 依頼の受け取り | 依頼文と、そこに書かれたファイルを、素材として読む | 素材を読んだ |
 | 3 要件の確定 | 目的・読み手・必須の内容・分量を決め、要件のまとめの確認を受ける | 確認を受けた |
 | 4 デザイン方向の決定 | 互いに異なる 2〜3 案の方向を決める（記録から作るときは 1 案） | 案ごとの方向を書いた |
@@ -73,7 +71,7 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
 ## 使うファイル
 手順の詳細は `references/` に分けてある。各ファイルは、それを使う最初の手順（手順2・4・7・8）に入る直前に Read で読む。使う直前に、その内容が会話に見えなければ、読み直す。
 - 手順2・3: `${CLAUDE_PLUGIN_ROOT}/skills/create/references/materials.md`
-- 手順4〜6: `${CLAUDE_PLUGIN_ROOT}/skills/create/references/generate.md`
+- 手順4〜6: `${CLAUDE_PLUGIN_ROOT}/skills/create/references/design.md`、`${CLAUDE_PLUGIN_ROOT}/skills/create/references/generate.md`
 - 手順7・9: `${CLAUDE_PLUGIN_ROOT}/skills/create/references/verify.md`
 - 手順8・10: `${CLAUDE_PLUGIN_ROOT}/skills/create/references/select.md`
 - 手順3: `${CLAUDE_PLUGIN_DATA}/templates/index.json`（登録したテンプレートの一覧。中身は `<名前>/template.json`・`<名前>/logo.txt`）
@@ -88,7 +86,7 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
 ### 手順1: 環境の確認
 目的: HTML を作る前に、必要な環境がそろっているかを確かめる。
 
-「環境の判定方法」で、OS・Playwright MCP・`artifact-design` の 3 つが「使える」か確かめる。どれかが使えなければ、HTML を作らずに止まる。簡易な生成で代用しない。止まるときは、使えないものと、`/html-report:doctor` で点検できることと、README の該当する節（Playwright MCP は「導入方法」の 2、OS と `artifact-design` は「導入方法」の冒頭）を伝える。
+「環境の判定方法」で、OS・Playwright MCP の 2 つが「使える」か確かめる。どちらかが使えなければ、HTML を作らずに止まる。簡易な生成で代用しない。止まるときは、使えないものと、`/html-report:doctor` で点検できることと、README の該当する節（Playwright MCP は「導入方法」の 2、OS は「導入方法」の冒頭）を伝える。
 
 使えるときは、`dom-check.js` をこの手順で Read で読んでおく。
 
@@ -105,7 +103,7 @@ allowed-tools: mcp__playwright__browser_resize mcp__playwright__browser_take_scr
 ### 手順4: デザイン方向の決定
 目的: 互いに異なる 2〜3 案のデザイン方向を決める（記録から作るときは 1 案）。
 
-`generate.md`（「使うファイル」のパス）を読み、手順4 に従う。
+`design.md` と `generate.md`（「使うファイル」のパス）を読み、デザインの指針（`design.md`）と手順4 に従う。
 
 ### 手順5: 生成
 目的: 案ごとに、要件のまとめと素材から HTML の完成版を作る。
