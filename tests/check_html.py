@@ -1,7 +1,7 @@
 """生成した HTML の検査。外部読み込み・外部への送信・javascript: の URL・
 イベント属性・骨組み（DOCTYPE・charset・CSP の meta）を見る。
 文字列の照合なので、すべての経路は見つけられない。主な防御は CSP で、これは補助。
-実行時の検査は skills/create/dom-check.js。これは、手動の受入シナリオ（SCENARIOS.md）用。
+実行時の検査は skills/create/dom-check.js。これは手動の受入（SCENARIOS.md）用。
 --record を付けると、末尾の記録（id="html-report-record" の JSON）の形も見る。
 --require を付けると、
 必須の語が本文（タグ・script・style を除いた文字）にあるかも見る。
