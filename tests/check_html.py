@@ -3,6 +3,7 @@
 文字列の照合なので、すべての経路は見つけられない。主な防御は CSP で、これは補助。
 実行時の検査は skills/create/dom-check.js。これは手動の受入（SCENARIOS.md）用。
 --record を付けると、末尾の記録（id="html-report-record" の JSON）の形も見る。
+記録の形の正は generate.md の「記録」。食い違いは test_record_sync.py が見る。
 --require を付けると、
 必須の語が本文（タグ・script・style を除いた文字）にあるかも見る。
 
